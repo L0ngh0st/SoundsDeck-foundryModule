@@ -148,13 +148,13 @@ try {
   player = await connect(ws);
   for (
     let i = 0;
-    i < 30 && !(await player.ev('!!document.querySelector("select[name=userid], input[name=username]")'));
+    i < 30 && !(await player.ev('!!document.querySelector("select[name=userid i], input[name=username]")'));
     i++
   )
     await wait(1000);
   await player.ev(`(() => {
     const byName = ${JSON.stringify(cred.user)};
-    const sel = document.querySelector('select[name=userid]');
+    const sel = document.querySelector('select[name=userid i]');
     if (sel) { const o = [...sel.options].find((x) => x.textContent.trim() === byName); sel.value = o?.value ?? ''; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     const u = document.querySelector('input[name=username]');
     const setv = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
