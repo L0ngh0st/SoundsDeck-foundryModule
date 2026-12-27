@@ -128,7 +128,7 @@ export async function ensureGame() {
       const set = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
         el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
       const byName = ${JSON.stringify(user)};
-      const sel = document.querySelector('select[name=userid]');
+      const sel = document.querySelector('select[name=userid i]');
       if (sel) { const o = [...sel.options].find((x) => x.textContent.trim() === byName); sel.value = o?.value ?? ''; sel.dispatchEvent(new Event('change', { bubbles: true })); }
       const u = document.querySelector('input[name=username]');
       if (u) set(u, byName);

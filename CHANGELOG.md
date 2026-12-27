@@ -5,6 +5,9 @@ Versions follow semver **without pre-release labels** - Foundry's `isNewerVersio
 
 ## 0.6.10 - unreleased
 
+- **Verified on Foundry 14.371**: deck, player and Foundry-facts proofs pass there.
+- The live tests sign in on 14.371, whose join page renamed its user list to `userId`.
+
 ## 0.6.9 - 2026-09-28
 
 - **Console faders:** the four level faders look like a mixing desk's, after the Composer's reference picture: a
