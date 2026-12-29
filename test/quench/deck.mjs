@@ -54,7 +54,10 @@ const watchSwitch = (from, to) => {
       // what the new music was doing at that moment, for a failure to say
       const tracks = to.sounds
         .filter((s) => s.playing)
-        .map((s) => `${s.name}: state ${s.sound?._state}, at ${s.sound?.currentTime}, ${Math.round(s.sound?.duration ?? 0)} s long, ${s.sound?.isBuffer ? 'loaded whole' : 'streamed'}`);
+        .map(
+          (s) =>
+            `${s.name}: state ${s.sound?._state}, at ${s.sound?.currentTime}, ${Math.round(s.sound?.duration ?? 0)} s long, ${s.sound?.isBuffer ? 'loaded whole' : 'streamed'}`,
+        );
       seen.why = `old stopped after ${Math.round(performance.now() - since)} ms; new: ${tracks.join(' | ') || 'no track playing'}`;
     }
   });
