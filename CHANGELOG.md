@@ -5,6 +5,8 @@ Versions follow semver **without pre-release labels** - Foundry's `isNewerVersio
 
 ## 0.6.11 - unreleased
 
+- **Room effects**: a row above the pads puts them in a great hall, through a wall, on a radio or under water, for the
+  whole table. The music is never touched; neither is a sound sent to chosen players, nor the GM's preview.
 - The install address in the README follows the renamed GitHub account.
 
 ## 0.6.10 - 2026-12-29

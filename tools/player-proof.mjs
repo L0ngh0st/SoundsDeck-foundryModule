@@ -45,6 +45,15 @@ const LATE_FILES = [
   'src/foundry/trim.mjs',
   'src/foundry/late-join.mjs',
 ];
+// Room effects: the player's page plays its own copy, so it must route it through its own room - the working copy.
+const ROOM_FILES = [
+  'src/core/classify.mjs',
+  'src/core/cues.mjs',
+  'src/core/room.mjs',
+  'src/core/trim.mjs',
+  'src/foundry/trim.mjs',
+  'src/foundry/room.mjs',
+];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const cred = Object.fromEntries(
@@ -71,6 +80,7 @@ async function blobbable(files) {
 const mods = await blobbable(FILES);
 const gmMods = await blobbable(GM_FILES);
 const lateMods = await blobbable(LATE_FILES);
+const roomMods = await blobbable(ROOM_FILES);
 const loadLateJoin = (global) => `(async () => {
   const urls = {};
   for (const [file, src] of ${JSON.stringify(lateMods)}) urls[file] = URL.createObjectURL(new Blob([src.replace(/__MOD__(.+?)__/g, (_m, f) => urls[f])], { type: 'text/javascript' }));
@@ -236,6 +246,33 @@ try {
     back,
     ratio: +(back / full).toFixed(3),
   });
+
+  // ---- a room: an event the GM starts goes through the wall in the player's browser, the bed does not
+  await player.ev(`(async () => {
+    const urls = {};
+    for (const [file, src] of ${JSON.stringify(roomMods)}) urls[file] = URL.createObjectURL(new Blob([src.replace(/__MOD__(.+?)__/g, (_m, f) => urls[f])], { type: 'text/javascript' }));
+    const room = await import(urls['src/foundry/room.mjs']);
+    globalThis.__sdRoom = { ...room, install: room.installRoom(foundry.audio.Sound) };
+    room.setRoom('wall');
+    return 1;
+  })()`);
+  await gm.ev(`(async () => { const p = globalThis.__sdCues; await p.playSound(p.sounds.contents[0]); return 1; })()`);
+  await wait(2500);
+  const roomed = JSON.parse(
+    await player.ev(`(() => {
+      const cue = game.playlists.getName('🎞️ __sd player cues').sounds.contents[0];
+      const bed = game.playlists.getName('8 · The Board').sounds.find((x) => x.playing);
+      return JSON.stringify({ cue: cue.sound?.playing === true && globalThis.__sdRoom.inRoom(cue.sound), bed: globalThis.__sdRoom.inRoom(bed?.sound) });
+    })()`),
+  );
+  check(
+    "a room in the player's browser takes an event the GM starts, and leaves the bed out",
+    roomed.cue && !roomed.bed,
+    roomed,
+  );
+  await player.ev(`(() => { globalThis.__sdRoom.install.uninstall(); return 1; })()`);
+  await gm.ev(`(async () => { await globalThis.__sdCues.stopAll(); return 1; })()`);
+  await wait(1500);
 
   // ---- a sound for chosen players only (0.7, note 1): the seat hears what is sent to it, and nothing sent elsewhere
   const seatId = await player.ev('game.user.id');
