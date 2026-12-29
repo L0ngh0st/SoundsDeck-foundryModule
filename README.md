@@ -12,14 +12,14 @@ one window - with nothing stored anywhere but in the playlists you already have.
 - **Built for the gamemaster at the table**: one click to change the music, one click to fire an effect, and the music
   steps aside by itself while an event plays.
 
-**Foundry VTT 14** (verified on 14.368). Gamemaster only.
+**Foundry VTT 14** (verified on 14.371). Gamemaster only.
 
 ## Install
 
 In Foundry: **Setup → Add-on Modules → Install Module**, and paste the manifest of the version you want:
 
 ```
-https://github.com/jkornobis/SoundsDeck-foundryModule/releases/download/v0.6.9/module.json
+https://github.com/jkornobis/SoundsDeck-foundryModule/releases/download/v0.6.10/module.json
 ```
 
 Each release has its own fixed address, so a world changes version only when you install a new one. Enable the module
