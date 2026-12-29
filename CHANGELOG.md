@@ -3,7 +3,7 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
-## 0.6.13 - unreleased
+## 0.6.13 - 2026-12-29
 
 - **New music that does not start no longer leaves silence**: after 15 s the old music plays on, and the deck says so.
 
