@@ -3,6 +3,10 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
+## 0.6.11 - unreleased
+
+- The install address in the README follows the renamed GitHub account.
+
 ## 0.6.10 - 2026-12-29
 
 - **Flat level bars**: the four mixer levels are plain vertical bars with their number; the console faders and the metal
