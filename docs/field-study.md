@@ -171,3 +171,21 @@ exists, a musical sting does not · **fades per category** (Audio Forge) ⚠️ 
 - **The Auditorium's Nice-to-have list was never written down.** The session log records the five Musts, all built.
   What remains is rebuilt here from the studies' own tables, not from that list.
 - **READMEs describe; they were not tried.** A module may do less, or more, than its page says.
+
+---
+
+# Part 4 - what was asked since Part 2, 2026-12-29
+
+The same trackers as Part 2 (plus Moulinette's newer repository and SoundBard), issues **created after 2026-09-24**,
+read through the GitHub API on 2026-12-29 in the evening. Three months, and very little:
+
+| Where | Asked | Sounds Deck 0.6.12 |
+|---|---|---|
+| [Soundbrett #3](https://github.com/xFeirefizx/soundbrett/issues/3) | choose whether a sound goes on the music, environment or interface channel | covered by Foundry's own playlist channel setting, which the deck follows |
+| [Foundry #14877](https://github.com/foundryvtt/foundryvtt/issues/14877) | everyone hears the same moment: late joiners, reloads, slow links | late joiners and reloads catch up; a slow link is not corrected while playing |
+| [Foundry #14997](https://github.com/foundryvtt/foundryvtt/issues/14997) | remember the player's mute button after a reload | not done, and not a board's job |
+| [The Sound of Silence #25](https://github.com/GnollStack/The-Sound-of-Silence/issues/25) | bug: scene ambience does not switch with their crossfade on | not ours; our own crossfade and scene handover are tested |
+
+Nothing new on Maestro, SoundBoard by Blitz, Monk's Sound Enhancements, Soundscape, Moulinette, Maru or SoundBard.
+Foundry's other new `audio` issues are bugs or about sounds placed on the map. A repository search shows three new
+soundboard projects (Tenebrisona, an Audio Forge bridge, a Cyberpunk RED deck); their features were **not read**.
