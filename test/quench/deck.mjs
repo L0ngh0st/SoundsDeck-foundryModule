@@ -46,9 +46,17 @@ const heardNow = (playlist) => playlist.sounds.some((s) => s.playing && sounding
 // Was `to` heard in this browser at the moment `from` was told to stop? (note 4: the old bed stops only once the new
 // one is heard). Read at the stop itself, from the hook, so no polling interval can miss the moment.
 const watchSwitch = (from, to) => {
-  const seen = { heard: null };
+  const seen = { heard: null, why: '' };
+  const since = performance.now();
   const id = Hooks.on('updatePlaylist', (playlist, change) => {
-    if (playlist === from && change.playing === false && seen.heard === null) seen.heard = heardNow(to);
+    if (playlist === from && change.playing === false && seen.heard === null) {
+      seen.heard = heardNow(to);
+      // what the new music was doing at that moment, for a failure to say
+      const tracks = to.sounds
+        .filter((s) => s.playing)
+        .map((s) => `${s.name}: state ${s.sound?._state}, at ${s.sound?.currentTime}, ${Math.round(s.sound?.duration ?? 0)} s long, ${s.sound?.isBuffer ? 'loaded whole' : 'streamed'}`);
+      seen.why = `old stopped after ${Math.round(performance.now() - since)} ms; new: ${tracks.join(' | ') || 'no track playing'}`;
+    }
   });
   seen.done = () => Hooks.off('updatePlaylist', id);
   return seen;
@@ -987,7 +995,7 @@ export function registerDeck(quench) {
           assert.isFalse(S.board.playing, "the scene's own playlist played over the mood");
           assert.isTrue(loop().playing, "the mood's loop did not start");
           assert.closeTo(loop().volume, 0.25, 0.001);
-          assert.isTrue(sw.heard, 'The Board stopped before the mood bed was heard - a hole in the music');
+          assert.isTrue(sw.heard, `The Board stopped before the mood bed was heard - ${sw.why}`);
         });
 
         it('leaving it hands its bed over like any scene: a scene with its own playlist takes over', async () => {
