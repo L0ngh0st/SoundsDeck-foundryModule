@@ -86,6 +86,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       duckToggle: SoundsDeckApp.#onDuckToggle,
       cuePause: SoundsDeckApp.#onCuePause,
       cueResume: SoundsDeckApp.#onCueResume,
+      mode: SoundsDeckApp.#onMode,
       layout: SoundsDeckApp.#onLayout,
       density: SoundsDeckApp.#onDensity,
       help: SoundsDeckApp.#onHelp,
@@ -113,6 +114,9 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const saved = game.settings.get(MODULE_ID, 'geometry');
     super(foundry.utils.mergeObject(saved?.width ? { position: saved } : {}, options, { inplace: false }));
   }
+
+  /** Play or Prepare: a window reopens in Play, so a session never starts with the small buttons out. */
+  #prepare = false;
 
   /** Hook ids registered while the window is open, removed when it closes. */
   #hooks = [];
@@ -174,6 +178,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       layer,
       label: game.i18n.localize(`SOUNDS_DECK.Layer.${layer}`),
       input: foundry.audio.AudioHelper.volumeToInput(levels[layer]),
+      percent: Math.round(foundry.audio.AudioHelper.volumeToInput(levels[layer]) * 100),
       muted: isMuted(levels, layer), // a knob press (theme 6): shown, so the deck says why a layer is silent
     }));
     const armedNow = armedList();
@@ -297,6 +302,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     applyAccent(this.element);
     this.element.classList.toggle('is-vertical', game.settings.get(MODULE_ID, 'layout') === 'vertical');
     this.element.classList.toggle('is-compact', game.settings.get(MODULE_ID, 'density') === 'compact');
+    this.#showMode();
     const box = this.element.querySelector('.sd-filter input');
     if (box) {
       box.value = this.#filter;
@@ -318,7 +324,12 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       input.addEventListener('change', () => SoundsDeckApp.#seek(input));
     }
     for (const input of this.element.querySelectorAll('.sd-level')) {
-      input.addEventListener('input', () => applyDuck(SoundsDeckApp.#levelsWith(input)));
+      input.addEventListener('input', () => {
+        const percent = Math.round(input.valueAsNumber * 100);
+        input.style.setProperty('--v', `${percent}%`);
+        input.parentElement.querySelector('.sd-level-n').textContent = percent;
+        applyDuck(SoundsDeckApp.#levelsWith(input));
+      });
       input.addEventListener('change', () => game.settings.set(MODULE_ID, 'levels', SoundsDeckApp.#levelsWith(input)));
     }
     for (const input of this.element.querySelectorAll('.sd-now-row .sd-volume')) {
@@ -722,6 +733,19 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     await game.settings.set(MODULE_ID, 'density', nextDensity(game.settings.get(MODULE_ID, 'density')));
     // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
     this.render();
+  }
+
+  static #onMode(_event, target) {
+    // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
+    this.#prepare = target.dataset.mode === 'prepare';
+    // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
+    this.#showMode();
+  }
+
+  #showMode() {
+    this.element.classList.toggle('is-prepare', this.#prepare);
+    for (const b of this.element.querySelectorAll('[data-action="mode"]'))
+      b.setAttribute('aria-pressed', String((b.dataset.mode === 'prepare') === this.#prepare));
   }
 
   static async #onLayout() {

@@ -1,5 +1,10 @@
 <section class="sounds-deck-board" aria-label="{{localize 'SOUNDS_DECK.Board'}}">
-  <header class="sd-section-head"><h2 class="sd-section-title">{{localize "SOUNDS_DECK.BoardTitle"}}</h2></header>
+  <header class="sd-section-head"><h2 class="sd-section-title">{{localize "SOUNDS_DECK.BoardTitle"}}</h2>
+    <div class="sd-mode" role="group" aria-label="{{localize 'SOUNDS_DECK.Mode.Label'}}">
+      <button type="button" data-action="mode" data-mode="play" aria-pressed="true">{{localize "SOUNDS_DECK.Mode.Play"}}</button>
+      <button type="button" data-action="mode" data-mode="prepare" aria-pressed="false">{{localize "SOUNDS_DECK.Mode.Prepare"}}</button>
+    </div>
+  </header>
   {{#if banks.length}}
   <search class="sd-filter">
     <input type="search" name="filter" placeholder="{{localize 'SOUNDS_DECK.Filter'}}" aria-label="{{localize 'SOUNDS_DECK.Filter'}}" autocomplete="off">

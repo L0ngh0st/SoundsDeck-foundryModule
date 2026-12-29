@@ -5,6 +5,10 @@ Versions follow semver **without pre-release labels** - Foundry's `isNewerVersio
 
 ## 0.6.10 - unreleased
 
+- **Flat level bars**: the four mixer levels are plain vertical bars with their number; the console faders and the metal
+  knob are gone.
+- **Play / Prepare**: in Play a pad is one button. Preview, send to a player, random and ducking show in Prepare; an armed
+  die or a running preview stays visible. The window always opens in Play.
 - **Verified on Foundry 14.371**: deck, player and Foundry-facts proofs pass there.
 - The live tests sign in on 14.371, whose join page renamed its user list to `userId`.
 

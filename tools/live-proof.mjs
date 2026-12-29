@@ -5,6 +5,7 @@
  *   node tools/live-proof.mjs --show x.png    open the deck (with sandbox banks) and photograph it
  *     --accent red|#e0a040                    with that accent (theming: the Composer judges the look from these)
  *     --lit                                   with a pad and a loop playing, so the accent shows on lit cards
+ *     --prepare                               in Prepare, where the pads show their small buttons
  *
  * ⚠️ ITS 36 CHECKS MOVED TO QUENCH (Auditorium on v0.4, note 7): test/quench/deck.mjs, run with tools/quench-run.mjs.
  * They were page code inside a template string that Biome could not read; three runs broke on it in one day. What is
@@ -93,7 +94,22 @@ const LOAD = `
   const deckModule = await import(urls['src/foundry/deck-app.mjs']);
   for (const [k, src] of Object.entries(P.templates)) Handlebars.registerPartial(deckModule[k], Handlebars.compile(src, { preventIndent: true }));
   foundry.utils.mergeObject(game.i18n.translations, P.lang);
-  const style = Object.assign(document.createElement('style'), { id: 'sounds-deck-proof', textContent: P.css });
+  const style = Object.assign(document.createElement('style'), { id: 'sounds-deck-proof', textContent: '@layer modules {' + P.css + '}' });
+  // Foundry imports module stylesheets with @import, and Chrome ignores disabled on those: take the rule out.
+  const installed = [];
+  for (const sheet of document.styleSheets) {
+    let rules;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue; // a stylesheet from another origin (fonts) cannot be read, and is not ours
+    }
+    for (let i = rules.length - 1; i >= 0; i--) {
+      if (!rules[i].href?.includes('modules/sounds-deck/styles')) continue;
+      installed.push({ sheet, i, text: rules[i].cssText });
+      sheet.deleteRule(i);
+    }
+  }
   document.head.append(style);
   setup.onInit();
   const seat = { layout: game.settings.get('sounds-deck', 'layout'), geometry: game.settings.get('sounds-deck', 'geometry') };
@@ -109,6 +125,7 @@ const LOAD = `
     await game.settings.set('sounds-deck', 'layout', seat.layout);
     await game.settings.set('sounds-deck', 'geometry', seat.geometry);
     style.remove();
+    for (const r of installed) r.sheet.insertRule(r.text, r.i);
     for (const u of Object.values(urls)) URL.revokeObjectURL(u);
   };
 `;
@@ -122,6 +139,7 @@ const SHOW = process.argv.includes('--show') ? process.argv[process.argv.indexOf
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 const ACCENT = arg('--accent');
 const LIT = process.argv.includes('--lit');
+const PREPARE = process.argv.includes('--prepare');
 if (SHOW) {
   const opened = await cdp.ev(`(async () => {
     if (game.users.some((u) => u.active && u.id !== game.user.id)) return JSON.stringify({ refused: 'someone is connected' });
@@ -143,8 +161,12 @@ if (SHOW) {
     }
     const app = setup.openDeck();
     for (let i = 0; i < 30 && !app.rendered; i++) await new Promise((r) => setTimeout(r, 200));
-    await new Promise((r) => setTimeout(r, 800));
+    app.setPosition({ top: 0, width: 900, height: window.innerHeight });
+    await new Promise((r) => setTimeout(r, 4000));
+    ui.notifications.clear();
     globalThis.__sdApp = app;
+    if (${PREPARE}) app.element.querySelector('[data-mode="prepare"]').click();
+    await new Promise((r) => setTimeout(r, 1000));
     const b = app.element.getBoundingClientRect();
     return JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height });
   })()`);
@@ -152,7 +174,7 @@ if (SHOW) {
   if (clip.refused) {
     console.log('REFUSED', clip.refused);
   } else {
-    const shot = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } });
+    const shot = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 } });
     await writeFile(SHOW, Buffer.from(shot.data, 'base64'));
     console.log('wrote', SHOW);
   }
