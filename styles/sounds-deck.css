@@ -795,10 +795,19 @@
 .sounds-deck:not(.is-prepare) .sounds-deck-board .sd-card-actions button:not(.is-armed, .is-previewing) {
   display: none;
 }
+.sounds-deck .sd-section-head {
+  flex-wrap: wrap;
+}
 .sounds-deck .sd-section-head .sd-mode {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
+}
+.sounds-deck .sd-section-head .sd-rooms {
   margin-inline-start: auto;
+}
+.sounds-deck .sd-section-head .sd-rooms + .sd-mode {
+  margin-inline-start: 0.6rem;
 }
 .sounds-deck .sd-mode button {
   width: auto;

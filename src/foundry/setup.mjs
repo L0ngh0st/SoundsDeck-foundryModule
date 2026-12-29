@@ -5,6 +5,7 @@
 import { MODES } from '../core/classify.mjs';
 import { CROSSFADE_DEFAULT_S } from '../core/crossfade.mjs';
 import { LEVELS_DEFAULT } from '../core/cues.mjs';
+import { roomOf } from '../core/room.mjs';
 import { ACCENT_CHOICES } from '../core/theme.mjs';
 import { muteToggle, nudge, playBedNumber, playTrackNumber, press, recallMoodAt, stopEverything } from './actions.mjs';
 import { endCombatMusic, installCombatMusic, startCombatMusic, toggleCombatMusic } from './combat.mjs';
@@ -19,6 +20,7 @@ import { installLateJoin } from './late-join.mjs';
 import { installLookFields } from './look.mjs';
 import { previewing, previewSound, stopPreview, togglePreview } from './preview.mjs';
 import { sendPrivately } from './private.mjs';
+import { buildRoom, currentRoom, inRoom, installRoom, setRoom } from './room.mjs';
 import { installSceneBedFix } from './scene-bed-fix.mjs';
 import { installSceneMood } from './scene-mood.mjs';
 import { installSilentStartFix } from './silent-start-fix.mjs';
@@ -156,6 +158,17 @@ export function onInit() {
       for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
     },
   });
+  // The room the pads are heard in: the table's, so world scope - every browser rewires its own audio.
+  game.settings.register(MODULE_ID, 'room', {
+    scope: 'world',
+    config: false,
+    type: String,
+    default: 'normal',
+    onChange: (value) => {
+      setRoom(roomOf(value));
+      for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
+    },
+  });
   // Moods are the table's (Auditorium on 0.5.2, note 1): world scope, so a mood saved on one seat is there on the next.
   game.settings.register(MODULE_ID, 'moods', {
     scope: 'world',
@@ -209,6 +222,11 @@ export function onReady() {
   // joined; every client loads a bed's next track. Installed after the trim, so it wraps the trimmed play.
   const lateJoin = installLateJoin({ Sound: foundry.audio.Sound, Playlist: foundry.documents.Playlist });
   if (!lateJoin.installed) console.info(`${MODULE_ID} | late joiners not installed: ${lateJoin.reason}`);
+  // Room effects: every client plays its own copy, so every client has its own room. Set before anything plays.
+  const roomInstall = installRoom(foundry.audio.Sound);
+  if (!roomInstall.installed) console.info(`${MODULE_ID} | room effects not installed: ${roomInstall.reason}`);
+  setRoom(roomOf(game.settings.get(MODULE_ID, 'room')));
+  const room = { ...roomInstall, current: currentRoom, inRoom, build: buildRoom };
   // A pad's colour and icon, in its sound's settings (theme 9).
   const look = installLookFields();
   // A pad dragged onto the hotbar becomes a button (theme 6) - the gamemaster's, as the deck is.
@@ -244,6 +262,7 @@ export function onReady() {
     hide,
     trim,
     lateJoin,
+    room,
     look,
     sceneFix,
     sceneMood,

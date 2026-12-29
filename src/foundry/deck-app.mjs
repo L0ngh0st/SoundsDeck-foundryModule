@@ -25,6 +25,7 @@ import { isMuted, setLevel } from '../core/levels.mjs';
 import { bankTabs, soloBank, tickBank } from '../core/look.mjs';
 import { captureMood, isEmptyMood, moodIsOn } from '../core/moods.mjs';
 import { deckName } from '../core/names.mjs';
+import { ROOMS, roomOf } from '../core/room.mjs';
 import { logPress, playBed, playTrack, pressPad, stopEverything, tracksOf } from './actions.mjs';
 import { inCombatMusic, toggleCombatMusic } from './combat.mjs';
 import { applyDuck } from './ducking.mjs';
@@ -87,6 +88,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       cuePause: SoundsDeckApp.#onCuePause,
       cueResume: SoundsDeckApp.#onCueResume,
       mode: SoundsDeckApp.#onMode,
+      room: SoundsDeckApp.#onRoom,
       layout: SoundsDeckApp.#onLayout,
       density: SoundsDeckApp.#onDensity,
       help: SoundsDeckApp.#onHelp,
@@ -174,6 +176,8 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       })
       .filter(Boolean);
     const levels = { ...LEVELS_DEFAULT, ...game.settings.get(MODULE_ID, 'levels') };
+    const room = roomOf(game.settings.get(MODULE_ID, 'room'));
+    context.rooms = ROOMS.map((id) => ({ id, label: `SOUNDS_DECK.Room.${id}`, on: id === room }));
     context.levels = LAYERS.map((layer) => ({
       layer,
       label: game.i18n.localize(`SOUNDS_DECK.Layer.${layer}`),
@@ -733,6 +737,10 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     await game.settings.set(MODULE_ID, 'density', nextDensity(game.settings.get(MODULE_ID, 'density')));
     // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
     this.render();
+  }
+
+  static async #onRoom(_event, target) {
+    await game.settings.set(MODULE_ID, 'room', roomOf(target.dataset.room));
   }
 
   static #onMode(_event, target) {

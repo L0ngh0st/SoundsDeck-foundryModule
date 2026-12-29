@@ -1,5 +1,10 @@
 <section class="sounds-deck-board" aria-label="{{localize 'SOUNDS_DECK.Board'}}">
   <header class="sd-section-head"><h2 class="sd-section-title">{{localize "SOUNDS_DECK.BoardTitle"}}</h2>
+    <div class="sd-mode sd-rooms" role="group" aria-label="{{localize 'SOUNDS_DECK.Room.Label'}}">
+      {{#each rooms}}
+      <button type="button" data-action="room" data-room="{{id}}" aria-pressed="{{on}}">{{localize label}}</button>
+      {{/each}}
+    </div>
     <div class="sd-mode" role="group" aria-label="{{localize 'SOUNDS_DECK.Mode.Label'}}">
       <button type="button" data-action="mode" data-mode="play" aria-pressed="true">{{localize "SOUNDS_DECK.Mode.Play"}}</button>
       <button type="button" data-action="mode" data-mode="prepare" aria-pressed="false">{{localize "SOUNDS_DECK.Mode.Prepare"}}</button>

@@ -92,6 +92,7 @@ export function registerDeck(quench) {
           crossfade: game.settings.get(ID, 'crossfade'),
           hiddenBanks: game.settings.get(ID, 'hiddenBanks'),
           levels: game.settings.get(ID, 'levels'),
+          room: game.settings.get(ID, 'room'),
           accent: game.settings.get(ID, 'accent'),
           combatMood: game.settings.get(ID, 'combatMood'),
           combatAuto: game.settings.get(ID, 'combatAuto'),
@@ -163,6 +164,7 @@ export function registerDeck(quench) {
         await game.settings.set(ID, 'crossfade', S.seat.crossfade);
         await game.settings.set(ID, 'hiddenBanks', S.seat.hiddenBanks);
         await game.settings.set(ID, 'levels', S.seat.levels);
+        await game.settings.set(ID, 'room', S.seat.room);
         await game.settings.set(ID, 'accent', S.seat.accent);
         await game.settings.set(ID, 'combatMood', S.seat.combatMood);
         await game.settings.set(ID, 'combatAuto', S.seat.combatAuto);
@@ -644,6 +646,70 @@ export function registerDeck(quench) {
           await S.board.stopAll();
           await game.settings.set(ID, 'levels', { bed: 1, toggle: 1, cue: 1, oneshot: 1 });
           await wait(800);
+        });
+      });
+
+      describe('room effects', function () {
+        this.timeout(40000);
+        const choice = (room) => S.app.element.querySelector(`[data-action=room][data-room=${room}]`);
+        const pick = async (room) => {
+          choice(room).click();
+          await until(() => S.api.room.current() === room && choice(room)?.getAttribute('aria-pressed') === 'true');
+        };
+        // What is left of a tone once it has been through a room, measured off line: nothing is heard, nothing is sent.
+        const through = async (room, frequency, { seconds = 1, stopAt = seconds, from = 0.5 } = {}) => {
+          const rate = 44100;
+          const context = new OfflineAudioContext(2, Math.ceil(rate * seconds), rate);
+          const input = context.createGain();
+          S.api.room.build(context, room, input, context.destination);
+          const tone = context.createOscillator();
+          tone.frequency.value = frequency;
+          tone.connect(input);
+          tone.start();
+          tone.stop(stopAt);
+          const data = (await context.startRendering()).getChannelData(0).subarray(Math.floor(rate * from));
+          return Math.sqrt(data.reduce((sum, x) => sum + x * x, 0) / data.length);
+        };
+
+        it('a row of five rooms in the table language, Normal pressed', async () => {
+          await game.settings.set(ID, 'room', 'normal');
+          await until(() => choice('normal')?.getAttribute('aria-pressed') === 'true');
+          const all = [...S.app.element.querySelectorAll('[data-action=room]')];
+          assert.deepEqual(
+            all.map((b) => b.dataset.room),
+            ['normal', 'hall', 'wall', 'radio', 'water'],
+          );
+          assert.strictEqual(choice('wall').textContent.trim(), game.i18n.localize('SOUNDS_DECK.Room.wall'));
+        });
+
+        it('a loop plays through the room and goes on playing when the room changes; the music stays out', async () => {
+          const l0 = S.sandbox.loops.sounds.contents[0];
+          await l0.update({ volume: 0.4, playing: true });
+          await until(() => sounding(l0));
+          assert.isTrue(S.api.room.inRoom(l0.sound), 'the loop does not go through the room');
+          const start = l0.sound.startTime;
+          await pick('wall');
+          await wait(500);
+          assert.isTrue(sounding(l0), 'changing room stopped the loop');
+          assert.strictEqual(l0.sound.startTime, start, 'changing room restarted the loop');
+          click('8 · The Board', 'play');
+          const bed = () => S.board.sounds.find((x) => x.playing);
+          await until(() => bed()?.sound?.playing, 10000);
+          assert.isFalse(S.api.room.inRoom(bed().sound), 'the music went into the room');
+          await S.board.stopAll();
+          await S.sandbox.loops.stopAll();
+        });
+
+        it('through a wall and under water the highs are gone; the radio has no bass; the hall rings on', async () => {
+          const high = await through('normal', 6000);
+          assert.isBelow(await through('wall', 6000), high * 0.05, 'wall');
+          assert.isBelow(await through('water', 6000), high * 0.1, 'water');
+          assert.isBelow(await through('radio', 80), high * 0.1, 'radio bass');
+          assert.isAbove(await through('radio', 1200), high * 0.5, 'radio voice');
+          const tail = { seconds: 2, stopAt: 0.2, from: 1 };
+          assert.isBelow(await through('normal', 440, tail), 0.001, 'silence after the tone');
+          assert.isAbove(await through('hall', 440, tail), 0.005, 'no tail in the hall');
+          await pick('normal');
         });
       });
 

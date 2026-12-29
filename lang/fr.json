@@ -1,5 +1,13 @@
 {
   "SOUNDS_DECK": {
+    "Room": {
+      "Label": "Lieu où les pads sont entendus",
+      "normal": "Normal",
+      "hall": "Grand hall",
+      "wall": "Derrière un mur",
+      "radio": "Radio",
+      "water": "Sous l’eau"
+    },
     "Mode": { "Label": "Mode", "Play": "Jouer", "Prepare": "Préparer" },
     "Title": "Sounds Deck",
     "Open": "Sounds Deck",

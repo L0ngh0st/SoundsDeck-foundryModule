@@ -116,6 +116,7 @@ const out = await cdp.ev(`(async () => {
     inst?.combat?.uninstall?.();
     inst?.events?.uninstall?.();
     inst?.hide?.uninstall?.();
+    inst?.room?.uninstall?.(); // first: it wraps the late join's play
     inst?.lateJoin?.uninstall?.(); // before the trim: it wraps the trim's play
     inst?.trim?.uninstall?.();
     inst?.look?.uninstall?.();
@@ -168,6 +169,7 @@ const out = await cdp.ev(`(async () => {
     harness.api.combat?.uninstall?.();
     harness.api.events?.uninstall?.();
     harness.api.hide?.uninstall?.();
+    harness.api.room?.uninstall?.(); // first: it wraps the late join's play
     harness.api.lateJoin?.uninstall?.(); // before the trim: it wraps the trim's play
     harness.api.trim?.uninstall?.();
     harness.api.look?.uninstall?.();
