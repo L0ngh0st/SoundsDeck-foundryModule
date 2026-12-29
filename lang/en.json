@@ -1,5 +1,6 @@
 {
   "SOUNDS_DECK": {
+    "BedNotHeard": "{name} did not start: the music was left as it was.",
     "Room": {
       "Label": "Room the pads are heard in",
       "normal": "Normal",

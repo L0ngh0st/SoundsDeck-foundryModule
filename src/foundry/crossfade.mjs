@@ -64,15 +64,26 @@ export function heard(playlist) {
 }
 
 /**
- * Start `playlist`; stop the beds in `others` once it is heard here. If it is not heard within `waitMs`, they stop
- * anyway: the press asked for this bed.
+ * Start `playlist`; stop the beds in `others` once it is heard here. If it is not heard within `waitMs`, it is stopped
+ * instead and the old music plays on, with a warning: a table is never left silent (the Composer, 2026-12-29, after a
+ * mood's bed failed to start and the old one stopped anyway).
  * @param {Playlist} playlist
  * @param {string[]} others  bed playlist ids to stop
+ * @returns {Promise<boolean>} did the music change over
  */
 export async function switchBed(playlist, others, { waitMs = 15000, sound = null } = {}) {
   await (sound ? playlist.playSound(sound) : playlist.playAll()); // a chosen track, or the bed from its start
-  for (let t = 0; others.length && t < waitMs && !heard(playlist); t += 200) {
+  if (!others.length) return true;
+  for (let t = 0; !heard(playlist); t += 200) {
+    // stopped while it was loading (another bed pressed, or stop): whoever stopped it decides what plays now
+    if (!playlist.playing) return false;
+    if (t >= waitMs) {
+      await playlist.stopAll();
+      ui.notifications.warn(game.i18n.format('SOUNDS_DECK.BedNotHeard', { name: playlist.name }));
+      return false;
+    }
     await new Promise((r) => setTimeout(r, 200));
   }
   for (const id of others) await game.playlists.get(id)?.stopAll();
+  return true;
 }
