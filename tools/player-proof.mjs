@@ -251,6 +251,8 @@ try {
   await player.ev(`(async () => {
     const urls = {};
     for (const [file, src] of ${JSON.stringify(roomMods)}) urls[file] = URL.createObjectURL(new Blob([src.replace(/__MOD__(.+?)__/g, (_m, f) => urls[f])], { type: 'text/javascript' }));
+    // an installed release has its own room wrapped around play: take it off, so the working copy is what is measured
+    game.modules.get('sounds-deck')?.api?.room?.uninstall?.();
     const room = await import(urls['src/foundry/room.mjs']);
     globalThis.__sdRoom = { ...room, install: room.installRoom(foundry.audio.Sound) };
     room.setRoom('wall');
