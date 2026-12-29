@@ -1,5 +1,6 @@
 {
   "SOUNDS_DECK": {
+    "Mode": { "Label": "Mode", "Play": "Jouer", "Prepare": "Préparer" },
     "Title": "Sounds Deck",
     "Open": "Sounds Deck",
     "Beds": "Musiques",
