@@ -1,5 +1,6 @@
 {
   "SOUNDS_DECK": {
+    "BedNotHeard": "{name} n’a pas démarré : la musique en cours continue.",
     "Room": {
       "Label": "Lieu où les pads sont entendus",
       "normal": "Normal",

@@ -5,6 +5,8 @@ Versions follow semver **without pre-release labels** - Foundry's `isNewerVersio
 
 ## 0.6.13 - unreleased
 
+- **New music that does not start no longer leaves silence**: after 15 s the old music plays on, and the deck says so.
+
 ## 0.6.12 - 2026-12-29
 
 - **The headphone preview takes the room**, so a pad heard in Prepare sounds as the table would hear it.
