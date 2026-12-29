@@ -7,11 +7,12 @@
  * (AudioHelper#play, read from the live page 2026-09-25). The document route, PlaylistSound#update, would play the pad
  * for everyone.
  *
- * It plays at what the table would hear from that pad - its own volume times its layer's level - on its own channel,
- * so this seat's channel slider applies as well. A loop plays once. One at a time, 20 s at most (core/preview.mjs).
+ * It plays at what the table would hear from that pad - its own volume times its layer's level, in the same room - on
+ * its own channel, so this seat's channel slider applies as well. A loop plays once. One at a time, 20 s at most (core/preview.mjs).
  */
 import { LEVELS_DEFAULT, layerOf, mixVolume } from '../core/cues.mjs';
 import { PREVIEW_MAX_MS, previewPress } from '../core/preview.mjs';
+import { plugIn } from './room.mjs';
 
 /** @type {{ soundId: string, sound: foundry.audio.Sound | null, timer: number | null } | null} */
 let current = null;
@@ -57,11 +58,17 @@ export async function togglePreview(sound, { maxMs = PREVIEW_MAX_MS } = {}) {
   if (plan.stop) stopPreview();
   if (!plan.start) return null;
   const playlist = sound.parent;
-  const volume = mixVolume(sound.volume, layerOf(playlist.name, playlist.mode) ?? 'oneshot', levels(), false);
+  const layer = layerOf(playlist.name, playlist.mode) ?? 'oneshot';
+  const volume = mixVolume(sound.volume, layer, levels(), false);
   const entry = { soundId: sound.id, sound: null, timer: null };
   current = entry;
   changed();
-  const played = await game.audio.play(sound.path, { context: sound.context, volume, loop: false });
+  // The same three steps as AudioHelper#play, taken apart so the sound can be put in the room before it starts.
+  const played = game.audio.create({ src: sound.path, context: sound.context, singleton: false });
+  await played.load();
+  if (current !== entry) return null;
+  plugIn(played, layer);
+  await played.play({ volume, loop: false });
   // Stopped or replaced while the file loaded: this one is no longer wanted.
   if (current !== entry) {
     played.stop();

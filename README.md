@@ -19,7 +19,7 @@ one window - with nothing stored anywhere but in the playlists you already have.
 In Foundry: **Setup → Add-on Modules → Install Module**, and paste the manifest of the version you want:
 
 ```
-https://github.com/L0ngh0st/SoundsDeck-foundryModule/releases/download/v0.6.11/module.json
+https://github.com/L0ngh0st/SoundsDeck-foundryModule/releases/download/v0.6.12/module.json
 ```
 
 Each release has its own fixed address, so a world changes version only when you install a new one. Enable the module
@@ -29,7 +29,7 @@ in your world, then open the deck from the **Sounds Deck** button at the top of 
 
 The row above the pads (**Normal · Great hall · Through a wall · Radio · Under water**) changes how the pads sound for
 everyone at the table, including sounds already playing. The music stays as it is, and so does a sound sent to chosen
-players only.
+players only. The headphone preview plays in the chosen room.
 
 ## Stream Deck
 

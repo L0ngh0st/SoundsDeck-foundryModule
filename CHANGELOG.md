@@ -3,6 +3,11 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
+## 0.6.12 - 2026-12-29
+
+- **The headphone preview takes the room**, so a pad heard in Prepare sounds as the table would hear it.
+- **More echo in the great hall.**
+
 ## 0.6.11 - 2026-12-29
 
 - **Room effects**: a row above the pads puts them in a great hall, through a wall, on a radio or under water, for the

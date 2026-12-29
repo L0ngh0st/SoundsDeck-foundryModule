@@ -700,6 +700,19 @@ export function registerDeck(quench) {
           await S.sandbox.loops.stopAll();
         });
 
+        it('in Prepare a room is picked without leaving it, and the headphones play in that room', async () => {
+          const mode = (m) => S.app.element.querySelector(`[data-mode=${m}]`);
+          mode('prepare').click();
+          await pick('radio');
+          assert.isTrue(S.app.element.classList.contains('is-prepare'), 'picking a room left Prepare');
+          const loop = S.sandbox.loops.sounds.contents[1];
+          await S.api.preview.toggle(loop);
+          await until(() => S.api.preview.sound()?.playing);
+          assert.isTrue(S.api.room.inRoom(S.api.preview.sound()), 'the preview plays outside the room');
+          S.api.preview.stop();
+          mode('play').click();
+        });
+
         it('through a wall and under water the highs are gone; the radio has no bass; the hall rings on', async () => {
           const high = await through('normal', 6000);
           assert.isBelow(await through('wall', 6000), high * 0.05, 'wall');

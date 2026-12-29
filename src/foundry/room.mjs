@@ -120,6 +120,11 @@ export function setRoom(room) {
 
 export const currentRoom = () => current;
 
+/** Plug a Sound that no playlist owns (the GM's preview) into the room, before it plays. */
+export function plugIn(sound, layer) {
+  if (takesRoom(layer)) sound.destination = busFor(sound.context).input;
+}
+
 /** Is this Sound plugged into the room? */
 export const inRoom = (sound) => buses.get(sound?.context)?.input === sound?.destination;
 
@@ -134,7 +139,7 @@ export function installRoom(Sound) {
   const wrapped = function (options, ...rest) {
     try {
       const ps = ownerOf(this);
-      if (ps && takesRoom(layerOf(ps.parent.name, ps.parent.mode))) this.destination = busFor(this.context).input;
+      if (ps) plugIn(this, layerOf(ps.parent.name, ps.parent.mode));
     } catch (error) {
       console.error(`${MODULE_ID} | could not put a sound in the room; it plays without:`, error);
     }
