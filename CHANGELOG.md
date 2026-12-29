@@ -3,7 +3,7 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
-## 0.6.11 - unreleased
+## 0.6.11 - 2026-12-29
 
 - **Room effects**: a row above the pads puts them in a great hall, through a wall, on a radio or under water, for the
   whole table. The music is never touched; neither is a sound sent to chosen players, nor the GM's preview.
