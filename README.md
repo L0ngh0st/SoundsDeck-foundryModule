@@ -29,7 +29,7 @@ in your world, then open the deck from the **Sounds Deck** button at the top of 
 
 The row above the pads (**Normal · Great hall · Through a wall · Radio · Under water**) changes how the pads sound for
 everyone at the table, including sounds already playing. The music stays as it is, and so does a sound sent to chosen
-players only.
+players only. The headphone preview plays in the chosen room.
 
 ## Stream Deck
 

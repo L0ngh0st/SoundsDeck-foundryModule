@@ -15,7 +15,8 @@ export const takesRoom = (layer) => Boolean(layer) && layer !== 'bed';
 /** Each room as a chain, in the order the sound goes through it. */
 export const CHAINS = {
   normal: [],
-  hall: [{ type: 'reverb', seconds: 2.8, dry: 0.75, wet: 0.7 }],
+  // Longer and louder than the first try (2.8 s, 0.7): he listened and asked for more echo (2026-12-29).
+  hall: [{ type: 'reverb', seconds: 4.5, dry: 0.7, wet: 1.2 }],
   // Twice the same low-pass: one alone lets too much of the voice of a sound through to read as a wall.
   wall: [
     { type: 'lowpass', frequency: 450 },
