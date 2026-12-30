@@ -3,7 +3,7 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
-## 0.6.14 - unreleased
+## 0.6.14 - 2026-12-30
 
 - **Heartbeat**: hold the button under the levels (or Shift+J) while the dice roll; a heartbeat speeds up for the whole
   table and stops when you let go. Made by the module, at the Effects level.
