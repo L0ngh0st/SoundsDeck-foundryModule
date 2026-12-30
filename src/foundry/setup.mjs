@@ -15,6 +15,7 @@ import { applyDuck, installDucking } from './ducking.mjs';
 import { installGameEvents } from './events.mjs';
 import { installHideFromPlayers } from './hide.mjs';
 import { installHotbar } from './hotbar.mjs';
+import { installHush, toggleHush } from './hush.mjs';
 import { registerKeys } from './keys.mjs';
 import { installLateJoin } from './late-join.mjs';
 import { installLookFields } from './look.mjs';
@@ -169,6 +170,18 @@ export function onInit() {
       for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
     },
   });
+  // Silence: the sounds held quiet, for the whole table, so world scope - every browser fades its own copies.
+  game.settings.register(MODULE_ID, 'hush', {
+    scope: 'world',
+    config: false,
+    type: Array,
+    default: null,
+    nullable: true,
+    onChange: () => {
+      applyDuck();
+      for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
+    },
+  });
   // Moods are the table's (Auditorium on 0.5.2, note 1): world scope, so a mood saved on one seat is there on the next.
   game.settings.register(MODULE_ID, 'moods', {
     scope: 'world',
@@ -227,6 +240,7 @@ export function onReady() {
   if (!roomInstall.installed) console.info(`${MODULE_ID} | room effects not installed: ${roomInstall.reason}`);
   setRoom(roomOf(game.settings.get(MODULE_ID, 'room')));
   const room = { ...roomInstall, current: currentRoom, inRoom, build: buildRoom };
+  const hush = game.user.isGM ? installHush() : null;
   // A pad's colour and icon, in its sound's settings (theme 9).
   const look = installLookFields();
   // A pad dragged onto the hotbar becomes a button (theme 6) - the gamemaster's, as the deck is.
@@ -249,6 +263,7 @@ export function onReady() {
     muteToggle,
     toggleDeck,
     toggleCombatMusic,
+    toggleHush,
   };
   return {
     open: openDeck,
@@ -263,6 +278,7 @@ export function onReady() {
     trim,
     lateJoin,
     room,
+    hush,
     look,
     sceneFix,
     sceneMood,

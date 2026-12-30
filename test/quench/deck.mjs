@@ -176,6 +176,7 @@ export function registerDeck(quench) {
         await game.settings.set(ID, 'hiddenBanks', S.seat.hiddenBanks);
         await game.settings.set(ID, 'levels', S.seat.levels);
         await game.settings.set(ID, 'room', S.seat.room);
+        await game.settings.set(ID, 'hush', null);
         await game.settings.set(ID, 'accent', S.seat.accent);
         await game.settings.set(ID, 'combatMood', S.seat.combatMood);
         await game.settings.set(ID, 'combatAuto', S.seat.combatAuto);
@@ -657,6 +658,53 @@ export function registerDeck(quench) {
           await S.board.stopAll();
           await game.settings.set(ID, 'levels', { bed: 1, toggle: 1, cue: 1, oneshot: 1 });
           await wait(800);
+        });
+      });
+
+      describe('silence', function () {
+        this.timeout(30000);
+        const button = () => S.app.element.querySelector('[data-action=hush]');
+        const gain = (s) => s?.sound?.volume ?? Number.NaN;
+
+        it('fades what plays without stopping it, lets a new sound be heard, and brings it back', async () => {
+          await game.settings.set(ID, 'levels', { bed: 1, toggle: 1, cue: 1, oneshot: 1 });
+          const loop = S.sandbox.loops.sounds.contents[0];
+          await loop.update({ volume: 0.4, playing: true });
+          await until(() => sounding(loop) && Math.abs(gain(loop) - 0.4) < 0.01);
+          await until(() => button()?.getAttribute('aria-pressed') === 'false');
+          button().click();
+          await until(() => gain(loop) < 0.01, 5000);
+          assert.isBelow(gain(loop), 0.01, 'the loop is still heard');
+          assert.isTrue(loop.playing, 'the silence stopped the loop');
+          await until(() => button()?.getAttribute('aria-pressed') === 'true');
+          const shot = S.sandbox.loops.sounds.contents[1];
+          await shot.update({ volume: 0.4, playing: true });
+          await until(() => sounding(shot) && gain(shot) > 0.3, 8000);
+          assert.isAbove(gain(shot), 0.3, 'a sound started during the silence is not heard');
+          button().click();
+          await until(() => Math.abs(gain(loop) - 0.4) < 0.01, 5000);
+          assert.closeTo(gain(loop), 0.4, 0.01, 'the loop did not come back');
+          await S.sandbox.loops.stopAll();
+        });
+
+        it('a sound that stops leaves the silence, and its next start is heard; stop all ends it', async () => {
+          const loop = S.sandbox.loops.sounds.contents[0];
+          await loop.update({ volume: 0.4, playing: true });
+          await until(() => sounding(loop) && button()?.getAttribute('aria-pressed') === 'false');
+          button().click();
+          await until(() => gain(loop) < 0.01, 5000);
+          await S.sandbox.loops.stopSound(loop);
+          await until(() => game.settings.get(ID, 'hush') === null, 5000);
+          assert.isNull(game.settings.get(ID, 'hush'));
+          await until(() => quiet(loop), 5000);
+          await S.sandbox.loops.playSound(loop);
+          await until(() => sounding(loop) && gain(loop) > 0.3, 8000);
+          assert.isAbove(gain(loop), 0.3, 'still silent on its next start');
+          await until(() => button()?.getAttribute('aria-pressed') === 'false');
+          button().click();
+          await until(() => game.settings.get(ID, 'hush'));
+          await S.api.actions.stopEverything();
+          assert.isNull(game.settings.get(ID, 'hush'));
         });
       });
 

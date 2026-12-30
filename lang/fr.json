@@ -1,5 +1,12 @@
 {
   "SOUNDS_DECK": {
+    "Hush": {
+      "Label": "Silence",
+      "Tip": "Couper en fondu ce qui joue, sans l’arrêter",
+      "Back": "Revenir",
+      "BackTip": "Faire revenir les sons",
+      "Waiting": "Silence · en attente : {count}"
+    },
     "BedNotHeard": "{name} n’a pas démarré : la musique en cours continue.",
     "Room": {
       "Label": "Lieu où les pads sont entendus",
@@ -102,6 +109,7 @@
       "oneshot": "Effets"
     },
     "Keys": {
+      "Hush": "Silence, puis revenir",
       "Open": "Ouvrir ou fermer le deck",
       "StopAll": "Tout arrêter",
       "Bed": {

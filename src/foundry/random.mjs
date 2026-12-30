@@ -6,6 +6,7 @@
  * with it (a reload disarms everything): a random effect that outlived the GM's session would be one nobody could see.
  */
 import { randomDelay } from '../core/random.mjs';
+import { hushed } from './hush.mjs';
 
 const armed = new Map(); // "playlistId/soundId" -> timeout id
 
@@ -33,7 +34,8 @@ function schedule(playlistId, soundId) {
     setTimeout(async () => {
       const s = game.playlists.get(playlistId)?.sounds.get(soundId);
       if (!s) return disarm(playlistId, soundId);
-      if (!s.playing) await s.parent.playSound(s);
+      // an armed die waits out a silence: it would break it by itself
+      if (!s.playing && !hushed()) await s.parent.playSound(s);
       if (armed.has(key(playlistId, soundId))) schedule(playlistId, soundId);
     }, delay),
   );

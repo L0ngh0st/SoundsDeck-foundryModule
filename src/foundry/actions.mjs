@@ -8,6 +8,7 @@ import { bedCards, bedNumbered, bedsToStop, trackNumbered, trackOrder } from '..
 import { appendEntry } from '../core/journal.mjs';
 import { nudgeLevel, toggleMute } from '../core/levels.mjs';
 import { switchBed } from './crossfade.mjs';
+import { endHush } from './hush.mjs';
 import { recallMood } from './mood-recall.mjs';
 import { disarmAll } from './random.mjs';
 import { snapshot } from './snapshot.mjs';
@@ -115,6 +116,7 @@ export async function press(playlistId, soundId) {
 /** Everything off: every playing playlist stopped, every random one-shot disarmed. */
 export async function stopEverything() {
   disarmAll();
+  await endHush();
   for (const p of game.playlists.filter((x) => x.playing)) await p.stopAll();
 }
 

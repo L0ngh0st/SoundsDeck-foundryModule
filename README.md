@@ -31,6 +31,12 @@ The row above the pads (**Normal · Great hall · Through a wall · Radio · Und
 everyone at the table, including sounds already playing. The music stays as it is, and so does a sound sent to chosen
 players only. The headphone preview plays in the chosen room.
 
+## Silence
+
+**Silence**, beside "stop all" (or **Shift+H**), fades everything that is playing for the whole table without stopping
+it. **Bring back** fades it in again where it has got to. A sound started during the silence is heard. "Stop all" ends
+the silence too.
+
 ## Stream Deck
 
 Elgato's own **Hotkey** action is all it takes: no plugin, and nothing to install in Foundry.

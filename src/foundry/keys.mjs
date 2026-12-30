@@ -4,6 +4,7 @@
  *
  *   Shift+D            open or close the deck
  *   Shift+X            stop everything
+ *   Shift+H            silence what plays, and again to bring it back ("hush")
  *   Shift+1 … Shift+8  play the bed with that number (a bed already playing is left alone)
  *   Ctrl+Shift+1 … 9   recall the mood at that place in the deck's list
  *   F13 … F24          the Stream Deck + knobs, one layer each in the deck's order - Music, Loops, Events, Effects:
@@ -18,6 +19,7 @@
 import { LAYERS } from '../core/cues.mjs';
 import { muteToggle, nudge, playBedNumber, playTrackNumber, recallMoodAt, stopEverything } from './actions.mjs';
 import { toggleCombatMusic } from './combat.mjs';
+import { toggleHush } from './hush.mjs';
 
 const MODULE_ID = 'sounds-deck';
 /** The knob keys, per layer, in the deck's order: [turn left, turn right, press]. */
@@ -49,6 +51,7 @@ export function registerKeys({ toggleDeck }) {
     });
   register('open', 'SOUNDS_DECK.Keys.Open', key('KeyD', ['Shift']), toggleDeck);
   register('stopAll', 'SOUNDS_DECK.Keys.StopAll', key('KeyX', ['Shift']), stopEverything);
+  register('hush', 'SOUNDS_DECK.Keys.Hush', key('KeyH', ['Shift']), toggleHush);
   // Shift+F, "fight": Shift+C is Foundry's own focus-chat key (read from the live bindings, 2026-09-25).
   register('combat', 'SOUNDS_DECK.Keys.Combat', key('KeyF', ['Shift']), toggleCombatMusic);
   for (let n = 1; n <= 8; n++)
