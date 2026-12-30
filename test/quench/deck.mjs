@@ -402,7 +402,7 @@ export function registerDeck(quench) {
             const el = S.app.element.querySelector(sel);
             return Boolean(el) && el.getClientRects().length > 0;
           };
-          const prep = ['.sd-mood-save', '.sd-combat-auto', '.sd-tab input'];
+          const prep = ['.sd-setup', '.sd-mood-save', '.sd-combat-auto', '.sd-tab input'];
           for (const sel of prep) assert.isFalse(shown(sel), `${sel} shows in Play`);
           for (const sel of ['[data-action=hush]', '[data-action=stopAll]', '.sd-heart', '.sd-effect summary'])
             assert.isTrue(shown(sel), `${sel} is missing from the bar`);
@@ -1408,6 +1408,32 @@ export function registerDeck(quench) {
           tab(loops).querySelector('[data-action=bankSolo]').click(); // the name of the bank alone: every bank again
           await until(() => showing().length > 2);
           assert.lengthOf(game.settings.get(ID, 'hiddenBanks'), 0, 'a second click did not show every bank');
+        });
+      });
+
+      describe('what is on the deck', function () {
+        this.timeout(20000);
+        let list = null;
+        const button = (role) => S.app.element.querySelector(`[data-setup-id="${list.id}"] [data-role=${role}]`);
+
+        before(async () => {
+          list = await Playlist.create({ name: '__sd plain list', mode: CONST.PLAYLIST_MODES.SEQUENTIAL });
+        });
+        after(async () => {
+          await list?.delete();
+        });
+
+        it('a press puts a playlist on the deck by writing its name and mode; the lit one takes it off', async () => {
+          await until(() => button('effects'));
+          button('effects').click();
+          await until(() => button('effects')?.getAttribute('aria-pressed') === 'true');
+          assert.strictEqual(list.name, '💥 __sd plain list');
+          assert.strictEqual(list.mode, CONST.PLAYLIST_MODES.DISABLED);
+          assert.exists(S.app.element.querySelector(`.sd-bank[data-playlist-id="${list.id}"]`));
+          button('effects').click();
+          await until(() => button('effects')?.getAttribute('aria-pressed') === 'false');
+          assert.strictEqual(list.name, '__sd plain list');
+          assert.strictEqual(list.mode, CONST.PLAYLIST_MODES.SEQUENTIAL);
         });
       });
 

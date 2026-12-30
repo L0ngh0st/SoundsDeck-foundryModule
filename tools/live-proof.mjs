@@ -145,6 +145,7 @@ const ACCENT = arg('--accent');
 const LIT = process.argv.includes('--lit');
 const PREPARE = process.argv.includes('--prepare');
 const COLUMNS = process.argv.includes('--columns');
+const AT = arg('--at');
 if (SHOW) {
   const opened = await cdp.ev(`(async () => {
     if (game.users.some((u) => u.active && u.id !== game.user.id)) return JSON.stringify({ refused: 'someone is connected' });
@@ -174,6 +175,7 @@ if (SHOW) {
     ui.notifications.clear();
     globalThis.__sdApp = app;
     if (${PREPARE}) app.element.querySelector('[data-mode="prepare"]').click();
+    if (${JSON.stringify(AT)}) app.element.querySelector(${JSON.stringify(AT)})?.scrollIntoView({ block: 'end' });
     await new Promise((r) => setTimeout(r, 1000));
     const b = app.element.getBoundingClientRect();
     return JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height });

@@ -107,6 +107,9 @@ The profiles use the shortcuts below; nothing else needs setting up. To build yo
 
 ## Set up your playlists
 
+In **Prepare** (or when the deck is empty), press **Music**, **Effects**, **Loops** or **Events** beside a playlist.
+Press the lit one again to take it off. The deck writes the rule below for you:
+
 **The name** places a playlist on the deck:
 
 | Name starts with… | On the deck | Example |

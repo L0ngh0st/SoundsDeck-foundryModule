@@ -68,4 +68,20 @@
   {{else}}
   <p class="sd-empty">{{localize "SOUNDS_DECK.NoBanks"}}</p>
   {{/each}}
+  <section class="sd-setup" aria-label="{{localize 'SOUNDS_DECK.Setup.Title'}}">
+    <header class="sd-section-head"><h2 class="sd-section-title">{{#if emptyDeck}}{{localize "SOUNDS_DECK.Setup.Empty"}}{{else}}{{localize "SOUNDS_DECK.Setup.Title"}}{{/if}}</h2></header>
+    <p class="sd-hint">{{#if setup.length}}{{localize "SOUNDS_DECK.Setup.Hint"}}{{else}}{{localize "SOUNDS_DECK.Setup.None"}}{{/if}}</p>
+    <ul>
+      {{#each setup}}
+      <li data-setup-id="{{id}}">
+        <span class="sd-setup-name sd-clamp" data-tooltip="{{name}}">{{name}}</span>
+        <span class="sd-mode" role="group" aria-label="{{name}}">
+          {{#each roles}}
+          <button type="button" data-action="deckRole" data-role="{{id}}" aria-pressed="{{on}}" {{#if ../playing}}disabled{{/if}}>{{localize label}}</button>
+          {{/each}}
+        </span>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
 </section>
