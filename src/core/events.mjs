@@ -12,21 +12,35 @@
  * PURE: which events a message's rolls are, and which pad answers one.
  */
 
-export const GAME_EVENTS = Object.freeze(['critSuccess', 'critFailure', 'sanityLoss', 'weapon']);
+export const GAME_EVENTS = Object.freeze([
+  'critSuccess',
+  'critFailure',
+  'skillSuccess',
+  'skillFailure',
+  'sanityFailure',
+  'sanityLoss',
+  'weapon',
+]);
+/** The events a pad can narrow by name: a weapon's, or a skill's. */
+export const NAMED_EVENTS = Object.freeze(['weapon', 'skillSuccess', 'skillFailure']);
 
 /**
- * @param {Array<{ kind: 'percentile', critical: boolean, success: boolean } | { kind: 'sanity' }
- *   | { kind: 'weapon', weapon: string | null } | { kind: 'other' }>} rolls
- * @returns {Array<{ event: string, weapon?: string | null }>} one per roll that is an event, in order, no repeats
+ * @param {Array<{ kind: 'percentile', critical: boolean, success: boolean, type?: string, skill?: string[] }
+ *   | { kind: 'sanity' } | { kind: 'weapon', weapon: string | null } | { kind: 'other' }>} rolls
+ * @returns {Array<{ event: string, weapon?: string | null, skill?: string[] }>} in order, no repeats
  */
 export function eventsOf(rolls) {
   const out = [];
   const add = (e) => {
-    if (!out.some((x) => x.event === e.event && x.weapon === e.weapon)) out.push(e);
+    const same = (x) => x.event === e.event && x.weapon === e.weapon && String(x.skill) === String(e.skill);
+    if (!out.some(same)) out.push(e);
   };
   for (const r of rolls) {
-    if (r.kind === 'percentile' && r.critical) add({ event: r.success ? 'critSuccess' : 'critFailure' });
-    else if (r.kind === 'sanity') add({ event: 'sanityLoss' });
+    if (r.kind === 'percentile') {
+      if (r.critical) add({ event: r.success ? 'critSuccess' : 'critFailure' });
+      if (r.type === 'skill') add({ event: r.success ? 'skillSuccess' : 'skillFailure', skill: r.skill ?? [] });
+      if (r.type === 'sanity' && !r.success) add({ event: 'sanityFailure' });
+    } else if (r.kind === 'sanity') add({ event: 'sanityLoss' });
     else if (r.kind === 'weapon') add({ event: 'weapon', weapon: r.weapon ?? null });
   }
   return out;
@@ -50,9 +64,12 @@ export function weaponNames(text) {
  */
 export function padFor(pads, happened, random = Math.random) {
   let candidates = pads.filter((p) => p.event === happened.event);
-  if (happened.event === 'weapon') {
-    const name = (happened.weapon ?? '').trim().toLowerCase();
-    const own = name ? candidates.filter((p) => (p.weapons ?? []).includes(name)) : [];
+  if (NAMED_EVENTS.includes(happened.event)) {
+    // A skill answers to its key or its name in the table's language.
+    const names = [happened.weapon, ...(happened.skill ?? [])]
+      .map((n) => (n ?? '').trim().toLowerCase())
+      .filter(Boolean);
+    const own = candidates.filter((p) => (p.weapons ?? []).some((w) => names.includes(w)));
     candidates = own.length ? own : candidates.filter((p) => !(p.weapons ?? []).length);
   }
   if (!candidates.length) return null;

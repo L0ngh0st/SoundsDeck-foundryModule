@@ -3,6 +3,13 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
+## 0.6.16 - unreleased
+
+- **For**: one click on a player's name, one sound for them alone; a second click locks an aside, with loops, until
+  you end it. Replaces the 👤 button on each pad and the player menu.
+- A pad can answer a skill passed or failed, or a failed Sanity test (Delta Green), heard by the player who rolled.
+- Silence and "stop all" cover what is sent to one player.
+
 ## 0.6.15 - 2026-12-30
 
 - **A console layout**: Silence, stop all, the heartbeat, "For", the room effect and Play / Prepare sit in a bar that

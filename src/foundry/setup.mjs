@@ -8,6 +8,7 @@ import { LEVELS_DEFAULT } from '../core/cues.mjs';
 import { roomFor } from '../core/room.mjs';
 import { ACCENT_CHOICES } from '../core/theme.mjs';
 import { muteToggle, nudge, playBedNumber, playTrackNumber, press, recallMoodAt, stopEverything } from './actions.mjs';
+import { choose, followAparte, send, sent, sentSound, speakingTo } from './aparte.mjs';
 import { endCombatMusic, installCombatMusic, startCombatMusic, toggleCombatMusic } from './combat.mjs';
 import { installCrossfade } from './crossfade.mjs';
 import { SoundsDeckApp } from './deck-app.mjs';
@@ -21,7 +22,6 @@ import { registerKeys } from './keys.mjs';
 import { installLateJoin } from './late-join.mjs';
 import { installLookFields } from './look.mjs';
 import { previewing, previewSound, stopPreview, togglePreview } from './preview.mjs';
-import { sendPrivately } from './private.mjs';
 import { buildRoom, currentRoom, inRoom, installRoom, setRoom } from './room.mjs';
 import { installSceneBedFix } from './scene-bed-fix.mjs';
 import { installSceneMood } from './scene-mood.mjs';
@@ -209,6 +209,14 @@ export function onInit() {
         if (app.id === MODULE_ID) app.element?.querySelector('.sd-heart')?.classList.toggle('is-beating', on);
     },
   });
+  // What is sent to one player: every browser plays its share.
+  game.settings.register(MODULE_ID, 'aparte', {
+    scope: 'world',
+    config: false,
+    type: Array,
+    default: [],
+    onChange: (list) => followAparte(list),
+  });
   // Moods are the table's (Auditorium on 0.5.2, note 1): world scope, so a mood saved on one seat is there on the next.
   game.settings.register(MODULE_ID, 'moods', {
     scope: 'world',
@@ -270,6 +278,10 @@ export function onReady() {
   const hush = game.user.isGM ? installHush() : null;
   // A heartbeat left on by a page that closed while holding it is let go.
   if (game.user.isGM && game.settings.get(MODULE_ID, 'heart')) holdHeart(false);
+  // Nothing sent in an earlier session comes back.
+  if (game.user.isGM && sent().length) game.settings.set(MODULE_ID, 'aparte', []);
+  else followAparte(sent());
+  const aparte = { send, choose, speakingTo, sent, sound: sentSound };
   const heart = { beating, beats: beatCount, hold: holdHeart };
   // A pad's colour and icon, in its sound's settings (theme 9).
   const look = installLookFields();
@@ -298,7 +310,7 @@ export function onReady() {
   return {
     open: openDeck,
     press,
-    private: sendPrivately,
+    aparte,
     keys,
     actions,
     hotbar,

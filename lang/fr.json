@@ -1,7 +1,14 @@
 {
   "SOUNDS_DECK": {
-    "Heart": { "Label": "Cœur", "Tip": "Maintenir pendant le jet : un cœur qui accélère" },
-    "Ears": { "For": "Pour", "Table": "Toute la table", "Remove": "Rendre à {name} le son de la table" },
+    "Heart": {
+      "Label": "Cœur",
+      "Tip": "Maintenir pendant le jet : un cœur qui accélère"
+    },
+    "Ears": {
+      "For": "Pour",
+      "Table": "Toute la table",
+      "Remove": "Rendre à {name} le son de la table"
+    },
     "Hush": {
       "Label": "Silence",
       "Tip": "Couper en fondu ce qui joue, sans l’arrêter",
@@ -19,7 +26,11 @@
       "radio": "Radio",
       "water": "Sous l’eau"
     },
-    "Mode": { "Label": "Mode", "Play": "Jouer", "Prepare": "Préparer" },
+    "Mode": {
+      "Label": "Mode",
+      "Play": "Jouer",
+      "Prepare": "Préparer"
+    },
     "Title": "Sounds Deck",
     "Open": "Sounds Deck",
     "Beds": "Musiques",
@@ -192,15 +203,6 @@
       "blue": "Bleu",
       "violet": "Violet"
     },
-    "Private": {
-      "Button": "Envoyer {name} aux seuls joueurs choisis",
-      "Tooltip": "Seuls les joueurs choisis l'entendent, une fois ; vous l'entendez doucement",
-      "Title": "Pour eux seuls",
-      "Intro": "Qui entend <b>{name}</b> ? Le son est joué une fois sur leur machine, et doucement sur la vôtre.",
-      "Send": "Envoyer",
-      "NoPlayers": "Aucun joueur n'est connecté.",
-      "Sent": "Entendu seulement par {name}"
-    },
     "Accent": {
       "Name": "Couleur d'accent",
       "Hint": "La couleur de tout ce qui s'allume sur le deck : une carte qui joue, un pad pressé, les barres de progression, l'onde. Sur cet ordinateur seulement.",
@@ -236,19 +238,33 @@
     },
     "Events": {
       "Label": "Joue sur",
-      "Weapons": "Seulement pour les armes nommées",
-      "Hint": "Ce pad joue tout seul sur ce jet de Delta Green, pour tout le monde - jamais sur un jet que les joueurs ne voient pas. Plusieurs pads sur un même évènement : un tirage au hasard. Pour une arme, nommez les armes concernées (séparées par des virgules), ou laissez vide pour toutes.",
+      "Weapons": "Seulement pour ces compétences ou armes",
+      "Hint": "Ce pad joue tout seul sur ce jet de Delta Green - jamais sur un jet que les joueurs ne voient pas. Plusieurs pads sur un même évènement : un tirage au hasard. Pour une compétence ou une arme, nommez-les (séparées par des virgules), ou laissez vide pour toutes.",
       "On": {
         "critSuccess": "Réussite critique",
         "critFailure": "Échec critique",
         "sanityLoss": "Perte de SAN",
-        "weapon": "Jet de dégâts ou de Létalité d'une arme"
-      }
+        "weapon": "Jet de dégâts ou de Létalité d'une arme",
+        "skillSuccess": "Une compétence réussie",
+        "skillFailure": "Une compétence ratée",
+        "sanityFailure": "Un test de SAN raté"
+      },
+      "Heard": "Entendu par",
+      "Table": "Toute la table",
+      "Roller": "Le joueur qui lance"
     },
     "Variants": "{count} variantes : chaque appui en joue une autre",
     "HideFromPlayers": {
       "Name": "Masquer les playlists du deck aux joueurs",
       "Hint": "La barre des playlists d'un joueur liste chaque playlist qui joue : la table peut lire le nom d'une piste dès qu'elle démarre. Activé : musiques et banques ne sont pas listées aux joueurs. Ils entendent toujours tout."
+    },
+    "Aparte": {
+      "Everyone": "Tous",
+      "Tip": "Un clic : un seul son. Encore : verrouillé, jusqu’à libération.",
+      "Once": "Le prochain son est pour {name} seulement, puis retour à tous.",
+      "Locked": "Aparté avec {name} : les sons lancés sont pour ce joueur seul. La musique reste pour la table.",
+      "End": "Terminer l’aparté",
+      "Offline": "Ce joueur n’est pas connecté : rien n’a été joué."
     }
   }
 }

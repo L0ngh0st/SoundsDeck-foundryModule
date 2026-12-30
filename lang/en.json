@@ -1,7 +1,14 @@
 {
   "SOUNDS_DECK": {
-    "Heart": { "Label": "Heart", "Tip": "Hold while the dice roll: a heartbeat that speeds up" },
-    "Ears": { "For": "For", "Table": "The whole table", "Remove": "Give {name} the table’s sound back" },
+    "Heart": {
+      "Label": "Heart",
+      "Tip": "Hold while the dice roll: a heartbeat that speeds up"
+    },
+    "Ears": {
+      "For": "For",
+      "Table": "The whole table",
+      "Remove": "Give {name} the table’s sound back"
+    },
     "Hush": {
       "Label": "Silence",
       "Tip": "Fade what is playing, without stopping it",
@@ -19,7 +26,11 @@
       "radio": "Radio",
       "water": "Under water"
     },
-    "Mode": { "Label": "Mode", "Play": "Play", "Prepare": "Prepare" },
+    "Mode": {
+      "Label": "Mode",
+      "Play": "Play",
+      "Prepare": "Prepare"
+    },
     "Title": "Sounds Deck",
     "Open": "Sounds Deck",
     "Beds": "Beds",
@@ -192,15 +203,6 @@
       "blue": "Blue",
       "violet": "Violet"
     },
-    "Private": {
-      "Button": "Send {name} to chosen players only",
-      "Tooltip": "Only the players you choose hear it, once; you hear it quietly",
-      "Title": "Only they hear it",
-      "Intro": "Who hears <b>{name}</b>? It plays once on their machines, and quietly in yours.",
-      "Send": "Send",
-      "NoPlayers": "No player is connected.",
-      "Sent": "Heard only by {name}"
-    },
     "Accent": {
       "Name": "Accent colour",
       "Hint": "The colour of everything lit on the deck: a playing card, a pressed pad, progress lines, the ripple. On this computer only.",
@@ -236,19 +238,33 @@
     },
     "Events": {
       "Label": "Plays on",
-      "Weapons": "Only for weapons named",
-      "Hint": "This pad plays by itself on that Delta Green roll, for everyone - never on a roll the players cannot see. Several pads on one event: a random pick. For a weapon, name the weapons it answers (comma-separated), or leave empty for any weapon.",
+      "Weapons": "Only for skills or weapons named",
+      "Hint": "This pad plays by itself on that Delta Green roll - never on a roll the players cannot see. Several pads on one event: a random pick. For a skill or a weapon, name them (comma-separated), or leave empty for any.",
       "On": {
         "critSuccess": "Critical success",
         "critFailure": "Critical failure",
         "sanityLoss": "Sanity loss",
-        "weapon": "A weapon's damage or Lethality roll"
-      }
+        "weapon": "A weapon's damage or Lethality roll",
+        "skillSuccess": "A skill succeeds",
+        "skillFailure": "A skill fails",
+        "sanityFailure": "A Sanity test fails"
+      },
+      "Heard": "Heard by",
+      "Table": "The whole table",
+      "Roller": "The player who rolled"
     },
     "Variants": "{count} variants: each press plays another",
     "HideFromPlayers": {
       "Name": "Hide the deck's playlists from players",
       "Hint": "A player's playlist sidebar lists every playlist that plays, so the table can read a track's name as it starts. On: beds and banks are not listed to players. They still hear everything."
+    },
+    "Aparte": {
+      "Everyone": "Everyone",
+      "Tip": "Once: one sound. Again: locked, until released.",
+      "Once": "The next sound is for {name} only, then back to everyone.",
+      "Locked": "Aside with {name}: the pads you press are for them alone. Music stays for the table.",
+      "End": "End the aside",
+      "Offline": "That player is not connected: nothing was played."
     }
   }
 }

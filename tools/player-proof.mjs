@@ -30,14 +30,29 @@ const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const FILES = [
   'src/core/classify.mjs',
   'src/core/cues.mjs',
+  'src/core/room.mjs',
+  'src/core/trim.mjs',
+  'src/foundry/trim.mjs',
+  'src/foundry/room.mjs',
+  'src/core/aparte.mjs',
+  'src/foundry/aparte.mjs',
   'src/foundry/snapshot.mjs',
   'src/core/hush.mjs',
   'src/foundry/hush.mjs',
   'src/foundry/ducking.mjs',
   'src/foundry/hide.mjs',
 ];
-// The private sender (0.7, note 1) runs in the GAMEMASTER's page: its working copy, whatever release is installed.
-const GM_FILES = ['src/core/classify.mjs', 'src/core/cues.mjs', 'src/core/private.mjs', 'src/foundry/private.mjs'];
+// A sound for one player: the seat plays it with the working copy, whatever release is installed.
+const ONE_FILES = [
+  'src/core/classify.mjs',
+  'src/core/cues.mjs',
+  'src/core/room.mjs',
+  'src/core/trim.mjs',
+  'src/foundry/trim.mjs',
+  'src/foundry/room.mjs',
+  'src/core/aparte.mjs',
+  'src/foundry/aparte.mjs',
+];
 // Late joiners (0.7, note 2): the gamemaster marks a start, the player's page catches up - both the working copy.
 const LATE_FILES = [
   'src/core/classify.mjs',
@@ -80,7 +95,7 @@ async function blobbable(files) {
   return out;
 }
 const mods = await blobbable(FILES);
-const gmMods = await blobbable(GM_FILES);
+const oneMods = await blobbable(ONE_FILES);
 const lateMods = await blobbable(LATE_FILES);
 const roomMods = await blobbable(ROOM_FILES);
 const loadLateJoin = (global) => `(async () => {
@@ -309,86 +324,83 @@ try {
     check("the heartbeat beats in the player's browser and stops when let go", beats >= 2 && !still, { beats, still });
   }
 
-  // ---- a sound for chosen players only (0.7, note 1): the seat hears what is sent to it, and nothing sent elsewhere
+  // ---- a sound for one player: it loops in that browser until it leaves the list, and reaches no one else
   const seatId = await player.ev('game.user.id');
   const heard = (src) => `[...game.audio.playing.values()].some((s) => s.src === ${JSON.stringify(src)} && s.playing)`;
-  const sentSrc = await gm.ev(`(async () => {
-    const urls = {};
-    for (const [file, src] of ${JSON.stringify(gmMods)}) urls[file] = URL.createObjectURL(new Blob([src.replace(/__MOD__(.+?)__/g, (_m, f) => urls[f])], { type: 'text/javascript' }));
-    const { sendPrivately } = await import(urls['src/foundry/private.mjs']);
-    const cue = globalThis.__sdCues.sounds.contents[0];
-    const sent = sendPrivately(cue, [${JSON.stringify(seatId)}]);
-    return sent.length === 1 ? cue.path : null;
-  })()`);
-  let privateHeard = false;
-  for (let i = 0; i < 20 && sentSrc && !privateHeard; i++) {
-    await wait(300);
-    privateHeard = await player.ev(heard(sentSrc));
-  }
-  check('a sound sent to the seat alone plays in the seat', privateHeard);
-  const monitor = JSON.parse(
+  const cue = JSON.parse(
     await gm.ev(
-      `JSON.stringify([...game.audio.playing.values()].filter((s) => s.src === ${JSON.stringify(sentSrc)}).map((s) => +s.volume.toFixed(3)))`,
+      'JSON.stringify({ playlistId: globalThis.__sdCues.id, soundId: globalThis.__sdCues.sounds.contents[0].id, src: globalThis.__sdCues.sounds.contents[0].path })',
     ),
   );
-  check(
-    "the GM hears it quietly: its copy at 0.4 of the players' level (0.4 x 0.4)",
-    monitor.some((v) => Math.abs(v - 0.16) < 0.02),
-    monitor,
-  );
-  const elsewhere = await gm.ev(`(async () => {
-    const other = game.playlists.contents.flatMap((p) => p.sounds.contents).filter((s) => s.path.startsWith('ge-foundry/fx/'))[1];
-    game.socket.emit('playAudio', { src: other.path, volume: 0.4, loop: false, channel: 'music' }, { recipients: [game.user.id] });
-    return other.path;
+  await player.ev(`(async () => {
+    const urls = {};
+    for (const [file, src] of ${JSON.stringify(oneMods)}) urls[file] = URL.createObjectURL(new Blob([src.replace(/__MOD__(.+?)__/g, (_m, f) => urls[f])], { type: 'text/javascript' }));
+    globalThis.__sdOne = await import(urls['src/foundry/aparte.mjs']);
+    return 1;
   })()`);
-  let leaked = false;
-  for (let i = 0; i < 10 && !leaked; i++) {
-    await wait(300);
-    leaked = await player.ev(heard(elsewhere));
-  }
-  check('a sound sent to someone else does not reach the seat', !leaked);
-
-  // ---- the 👤 dialog itself, as the gamemaster uses it: the installed deck, its button, the tick, Send
-  // The pad sent above may still play in the seat: stopped there first, so what is heard next can only be the dialog's.
-  await player.ev(
-    `(() => { for (const s of game.audio.playing.values()) if (s.src === ${JSON.stringify(sentSrc)}) s.stop(); return 1; })()`,
-  );
-  await wait(1000);
-  const quietBefore = !(await player.ev(heard(sentSrc)));
-  const viaDialog = JSON.parse(
-    await gm.ev(`(async () => {
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const app = game.modules.get('sounds-deck').api.open();
-      for (let i = 0; i < 25 && !app.rendered; i++) await wait(200);
-      const cue = globalThis.__sdCues.sounds.contents[0];
-      const button = app.element.querySelector('.sd-bank[data-playlist-id="' + globalThis.__sdCues.id + '"] .sd-private');
-      if (!button) { await app.close(); return JSON.stringify({ step: 'no 👤 on the pad' }); }
-      button.click();
-      let dialog = null;
-      for (let i = 0; i < 25 && !dialog; i++) {
-        await wait(200);
-        dialog = [...foundry.applications.instances.values()].find((a) => a.options.classes?.includes('sounds-deck-private') && a.rendered);
-      }
-      if (!dialog) { await app.close(); return JSON.stringify({ step: 'no dialog' }); }
-      const listed = [...dialog.element.querySelectorAll('input[name=to]')].map((i) => i.value);
-      const seat = dialog.element.querySelector('input[name=to][value="${seatId}"]');
-      if (seat) seat.checked = true;
-      dialog.element.querySelector('[data-action=ok]').click();
-      await wait(800);
-      await app.close();
-      return JSON.stringify({ listed, src: cue.path });
-    })()`),
-  );
-  let dialogHeard = false;
-  for (let i = 0; i < 20 && viaDialog.src && !dialogHeard; i++) {
-    await wait(300);
-    dialogHeard = await player.ev(heard(viaDialog.src));
-  }
+  const until = async (expression, want) => {
+    for (let i = 0; i < 20; i++) {
+      await wait(300);
+      if ((await player.ev(expression)) === want) return true;
+    }
+    return false;
+  };
+  const follow = (to) =>
+    player.ev(
+      `(() => { globalThis.__sdOne.followAparte(${JSON.stringify(to ? [{ id: 'proof', to, playlistId: cue.playlistId, soundId: cue.soundId, loop: true }] : [])}); return 1; })()`,
+    );
+  await follow(seatId);
+  const mine = await until(heard(cue.src), true);
+  await follow(null);
+  const stopped = await until(heard(cue.src), false);
+  await follow('somebody-else');
+  await wait(1500);
+  const leaked = await player.ev(heard(cue.src));
+  await follow(null);
   check(
-    "the 👤 dialog lists the seat, and a tick and Send play the pad in the seat's browser",
-    quietBefore && viaDialog.listed?.includes(seatId) && dialogHeard,
-    { quietBefore, listed: viaDialog.listed?.length, step: viaDialog.step, heard: dialogHeard },
+    'a loop for the seat plays there and stops when taken back; one for another does not reach it',
+    mine && stopped && !leaked,
+    {
+      mine,
+      stopped,
+      leaked,
+    },
   );
+
+  // ---- the whole road, from the gamemaster's press: measurable once a release that has it is installed
+  if (await player.ev("game.settings.settings.has('sounds-deck.aparte')")) {
+    await gm.ev(
+      `game.modules.get('sounds-deck').api.aparte.send(globalThis.__sdCues.sounds.contents[0], '${seatId}').then(() => 1)`,
+    );
+    const sent = await until(heard(cue.src), true);
+    await gm.ev("game.modules.get('sounds-deck').api.actions.stopEverything().then(() => 1)");
+    const ended = await until(heard(cue.src), false);
+    check('what the gamemaster sends to the seat is heard there, and "stop all" ends it', sent && ended, {
+      sent,
+      ended,
+    });
+    // A roll of a skill, by the seat: the pad set to answer it is heard by the roller. The roll is a stand-in.
+    await gm.ev(
+      `globalThis.__sdCues.sounds.contents[0].setFlag('sounds-deck', 'event', { on: 'skillSuccess', heard: 'roller', weapons: 'Alertness' }).then(() => 1)`,
+    );
+    const answered = await gm.ev(`(async () => {
+      class DGPercentileRoll { type = 'skill'; key = 'alertness'; localizedKey = 'Alertness'; isSuccess = true; isCritical = false; }
+      const played = await game.modules.get('sounds-deck').api.events.handle({ rolls: [new DGPercentileRoll()], author: game.users.get('${seatId}') });
+      return played.length;
+    })()`);
+    const roared = await until(heard(cue.src), true);
+    const table = await gm.ev('globalThis.__sdCues.playing');
+    await gm.ev("game.modules.get('sounds-deck').api.actions.stopEverything().then(() => 1)");
+    check(
+      "a skill roll's sound reaches the player who rolled, and no document plays for the table",
+      answered === 1 && roared && !table,
+      {
+        answered,
+        roared,
+        table,
+      },
+    );
+  }
 
   // ---- a late joiner (0.7, note 2): the bed starts, the seat reloads 10 s later, and comes in where the table is
   await gm.ev(
