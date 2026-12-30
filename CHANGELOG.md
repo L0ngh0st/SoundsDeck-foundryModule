@@ -5,6 +5,8 @@ Versions follow semver **without pre-release labels** - Foundry's `isNewerVersio
 
 ## 0.6.14 - unreleased
 
+- **Heartbeat**: hold the button under the levels (or Shift+J) while the dice roll; a heartbeat speeds up for the whole
+  table and stops when you let go. Made by the module, at the Effects level.
 - **One player's ears**: pick a player in "For" above the pads, then a room, and only that player hears it, until you
   remove their label. The music is not touched.
 - **Silence**: a button beside "stop all" (and Shift+H) fades what is playing without stopping it; a second press brings

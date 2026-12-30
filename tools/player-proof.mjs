@@ -298,6 +298,17 @@ try {
     );
   }
 
+  // ---- the heartbeat: measurable once a release that has it is installed
+  if (await player.ev("game.settings.settings.has('sounds-deck.heart')")) {
+    await gm.ev("game.settings.set('sounds-deck', 'heart', true).then(() => 1)");
+    await wait(2500);
+    const beats = await player.ev("game.modules.get('sounds-deck').api.heart.beats()");
+    await gm.ev("game.settings.set('sounds-deck', 'heart', false).then(() => 1)");
+    await wait(1000);
+    const still = await player.ev("game.modules.get('sounds-deck').api.heart.beating()");
+    check("the heartbeat beats in the player's browser and stops when let go", beats >= 2 && !still, { beats, still });
+  }
+
   // ---- a sound for chosen players only (0.7, note 1): the seat hears what is sent to it, and nothing sent elsewhere
   const seatId = await player.ev('game.user.id');
   const heard = (src) => `[...game.audio.playing.values()].some((s) => s.src === ${JSON.stringify(src)} && s.playing)`;
