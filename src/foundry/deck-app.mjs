@@ -29,6 +29,7 @@ import { ROOMS, roomOf } from '../core/room.mjs';
 import { logPress, playBed, playTrack, pressPad, stopEverything, tracksOf } from './actions.mjs';
 import { inCombatMusic, toggleCombatMusic } from './combat.mjs';
 import { applyDuck } from './ducking.mjs';
+import { hushed, toggleHush } from './hush.mjs';
 import { recallMood } from './mood-recall.mjs';
 import { previewing, stopPreview, togglePreview } from './preview.mjs';
 import { lastRecipients, sendPrivately } from './private.mjs';
@@ -82,6 +83,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       private: SoundsDeckApp.#onPrivate,
       nowStop: SoundsDeckApp.#onNowStop,
       stopAll: SoundsDeckApp.#onStopAll,
+      hush: SoundsDeckApp.#onHush,
       randomToggle: SoundsDeckApp.#onRandomToggle,
       disarm: SoundsDeckApp.#onDisarm,
       duckToggle: SoundsDeckApp.#onDuckToggle,
@@ -168,6 +170,8 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
         previewing: previewing() === p.id,
       })),
     }));
+    const hush = hushed();
+    context.hush = hush ? { count: hush.length } : null;
     context.armed = armedList()
       .map(({ playlistId, soundId }) => {
         const pl = game.playlists.get(playlistId);
@@ -741,6 +745,10 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onRoom(_event, target) {
     await game.settings.set(MODULE_ID, 'room', roomOf(target.dataset.room));
+  }
+
+  static async #onHush() {
+    await toggleHush();
   }
 
   static #onMode(_event, target) {

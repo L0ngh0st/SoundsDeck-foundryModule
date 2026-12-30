@@ -817,3 +817,20 @@
   background: var(--sd-accent);
   color: #111;
 }
+
+/* Silence (2026-12-30): beside "stop all"; filled with the accent while it holds, so it is seen. */
+.sounds-deck .sd-now-head .sd-hush {
+  width: auto;
+  margin-inline-start: auto;
+}
+.sounds-deck .sd-now-head .sd-hush + .sd-stop-all {
+  margin-inline-start: 0;
+}
+.sounds-deck .sd-hush[aria-pressed="true"] {
+  background: var(--sd-accent);
+  color: #111;
+}
+.sounds-deck .sd-hush-note {
+  margin: 0;
+  opacity: 0.8;
+}

@@ -31,6 +31,8 @@ const FILES = [
   'src/core/classify.mjs',
   'src/core/cues.mjs',
   'src/foundry/snapshot.mjs',
+  'src/core/hush.mjs',
+  'src/foundry/hush.mjs',
   'src/foundry/ducking.mjs',
   'src/foundry/hide.mjs',
 ];

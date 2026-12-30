@@ -110,6 +110,7 @@ const out = await cdp.ev(`(async () => {
     inst?.sceneMood?.uninstall?.();
     inst?.sceneFix?.uninstall?.();
     inst?.ducking?.uninstall?.();
+    inst?.hush?.uninstall?.();
     inst?.silentFix?.uninstall?.();
     inst?.crossfade?.uninstall?.();
     inst?.hotbar?.uninstall?.();
@@ -163,6 +164,7 @@ const out = await cdp.ev(`(async () => {
     harness.api.sceneMood?.uninstall?.();
     harness.api.sceneFix?.uninstall?.();
     harness.api.ducking?.uninstall?.();
+    harness.api.hush?.uninstall?.();
     harness.api.silentFix?.uninstall?.();
     harness.api.crossfade?.uninstall?.();
     harness.api.hotbar?.uninstall?.();
