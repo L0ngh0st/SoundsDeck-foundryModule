@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CHAINS, ROOMS, roomOf, takesRoom } from '../../src/core/room.mjs';
+import { CHAINS, giveEars, ROOMS, roomFor, roomOf, takesRoom } from '../../src/core/room.mjs';
 
 describe('room effects', () => {
   it('every room has a chain, and only Normal is empty', () => {
@@ -17,5 +17,23 @@ describe('room effects', () => {
     for (const layer of ['toggle', 'cue', 'oneshot']) assert.equal(takesRoom(layer), true, layer);
     assert.equal(takesRoom('bed'), false);
     assert.equal(takesRoom(null), false);
+  });
+});
+
+describe("one player's ears", () => {
+  it("a player's own room wins over the table's, Normal included; the others keep the table's", () => {
+    const ears = { sam: 'water', ana: 'normal' };
+    assert.equal(roomFor(ears, 'sam', 'hall'), 'water');
+    assert.equal(roomFor(ears, 'ana', 'hall'), 'normal');
+    assert.equal(roomFor(ears, 'gm', 'hall'), 'hall');
+    assert.equal(roomFor(null, 'sam', 'wall'), 'wall');
+  });
+
+  it('a room is given and taken back without touching the others', () => {
+    const one = giveEars({}, 'sam', 'water');
+    const two = giveEars(one, 'ana', 'radio');
+    assert.deepEqual(two, { sam: 'water', ana: 'radio' });
+    assert.deepEqual(giveEars(two, 'sam', null), { ana: 'radio' });
+    assert.deepEqual(one, { sam: 'water' });
   });
 });
