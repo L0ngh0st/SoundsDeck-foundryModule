@@ -876,3 +876,17 @@
   border: 0;
   background: transparent;
 }
+
+/* The heartbeat (2026-12-30): held under a roll. */
+.sounds-deck .sd-heart {
+  width: auto;
+  align-self: center;
+  justify-self: center;
+  padding-inline: 1rem;
+  touch-action: none;
+  user-select: none;
+}
+.sounds-deck .sd-heart.is-beating {
+  background: var(--sd-accent);
+  color: #111;
+}

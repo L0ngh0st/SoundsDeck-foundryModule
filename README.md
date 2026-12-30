@@ -42,6 +42,11 @@ the silence too.
 In **For**, above the pads, pick a player, then a room: only that player hears the pads that way, for an agent losing
 their grip. A label stays until you remove it. The music is not touched.
 
+## Heartbeat
+
+Hold the button under the levels (or **Shift+J**) while the dice roll: every browser hears a heartbeat that speeds up,
+until you let go. It follows the **Effects** level, and it stops by itself after 30 seconds.
+
 ## Stream Deck
 
 Elgato's own **Hotkey** action is all it takes: no plugin, and nothing to install in Foundry.

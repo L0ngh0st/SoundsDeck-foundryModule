@@ -1,5 +1,6 @@
 {
   "SOUNDS_DECK": {
+    "Heart": { "Label": "Jet de dés (maintenir)", "Tip": "Maintenir pendant le jet : un cœur qui accélère" },
     "Ears": { "For": "Pour", "Table": "Toute la table", "Remove": "Rendre à {name} le son de la table" },
     "Hush": {
       "Label": "Silence",
@@ -110,6 +111,7 @@
       "oneshot": "Effets"
     },
     "Keys": {
+      "Heart": "Battement de cœur (maintenir)",
       "Hush": "Silence, puis revenir",
       "Open": "Ouvrir ou fermer le deck",
       "StopAll": "Tout arrêter",

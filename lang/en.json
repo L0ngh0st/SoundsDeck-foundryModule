@@ -1,5 +1,6 @@
 {
   "SOUNDS_DECK": {
+    "Heart": { "Label": "Heartbeat (hold)", "Tip": "Hold while the dice roll: a heartbeat that speeds up" },
     "Ears": { "For": "For", "Table": "The whole table", "Remove": "Give {name} the table’s sound back" },
     "Hush": {
       "Label": "Silence",
@@ -110,6 +111,7 @@
       "oneshot": "Effects"
     },
     "Keys": {
+      "Heart": "Heartbeat (hold)",
       "Hush": "Silence, and back",
       "Open": "Open or close the deck",
       "StopAll": "Stop everything",

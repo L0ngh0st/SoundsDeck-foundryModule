@@ -178,6 +178,7 @@ export function registerDeck(quench) {
         await game.settings.set(ID, 'levels', S.seat.levels);
         await game.settings.set(ID, 'room', S.seat.room);
         await game.settings.set(ID, 'hush', null);
+        await game.settings.set(ID, 'heart', false);
         await game.settings.set(ID, 'ears', S.seat.ears);
         await game.settings.set(ID, 'accent', S.seat.accent);
         await game.settings.set(ID, 'combatMood', S.seat.combatMood);
@@ -738,6 +739,34 @@ export function registerDeck(quench) {
           picker().value = '';
           picker().dispatchEvent(new Event('change'));
           await until(() => pressed('normal'));
+        });
+      });
+
+      describe('the heartbeat', function () {
+        this.timeout(20000);
+        const button = () => S.app.element.querySelector('.sd-heart');
+
+        it('beats while the button is held, faster as it goes, and stops when let go', async () => {
+          await until(() => button());
+          const held = button();
+          held.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true }));
+          await until(() => S.api.heart.beats() >= 3, 8000);
+          assert.isAtLeast(S.api.heart.beats(), 3, 'no beats while held');
+          assert.isTrue(game.settings.get(ID, 'heart'));
+          assert.isTrue(button().classList.contains('is-beating'), 'the button does not show it beats');
+          assert.strictEqual(button(), held, 'the window was redrawn under the held button');
+          window.dispatchEvent(new PointerEvent('pointerup'));
+          await until(() => !S.api.heart.beating(), 5000);
+          assert.isFalse(S.api.heart.beating(), 'still beating after the release');
+          assert.isFalse(game.settings.get(ID, 'heart'));
+        });
+
+        it('a quick tap ends silent: the release is never overtaken by the press', async () => {
+          button().dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true }));
+          window.dispatchEvent(new PointerEvent('pointerup'));
+          await wait(1500);
+          assert.isFalse(game.settings.get(ID, 'heart'));
+          assert.isFalse(S.api.heart.beating());
         });
       });
 

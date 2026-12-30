@@ -17,6 +17,7 @@
       <label class="sd-level-row{{#if muted}} is-muted{{/if}}"><span>{{label}}{{#if muted}} <i class="fa-solid fa-volume-xmark" data-tooltip="{{localize 'SOUNDS_DECK.Muted'}}" aria-label="{{localize 'SOUNDS_DECK.Muted'}}"></i>{{/if}}</span><input type="range" class="sd-level" data-layer="{{layer}}" min="0" max="1" step="0.05" value="{{input}}" style="--v: {{percent}}%" aria-label="{{localize 'SOUNDS_DECK.LevelOf' layer=label}}" data-tooltip="{{localize 'SOUNDS_DECK.LevelOf' layer=label}}"><output class="sd-level-n" aria-hidden="true">{{percent}}</output></label>
       {{/each}}
     </div>
+    <button type="button" class="sd-heart{{#if beating}} is-beating{{/if}}" data-tooltip="{{localize 'SOUNDS_DECK.Heart.Tip'}}"><i class="fa-solid fa-heart-pulse" inert></i> {{localize "SOUNDS_DECK.Heart.Label"}}</button>
     {{#each now}}
     <div class="sd-now-row sd-kind-{{kind}} is-{{state}}{{#if isCue}} sd-cue{{/if}}" data-kind="{{kind}}" data-playlist-id="{{playlistId}}" data-sound-id="{{soundId}}">
       <div class="sd-now-text">

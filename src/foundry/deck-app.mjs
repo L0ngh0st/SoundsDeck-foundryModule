@@ -29,6 +29,7 @@ import { giveEars, ROOMS, roomFor, roomOf } from '../core/room.mjs';
 import { logPress, playBed, playTrack, pressPad, stopEverything, tracksOf } from './actions.mjs';
 import { inCombatMusic, toggleCombatMusic } from './combat.mjs';
 import { applyDuck } from './ducking.mjs';
+import { beating, holdHeart } from './heart.mjs';
 import { hushed, toggleHush } from './hush.mjs';
 import { recallMood } from './mood-recall.mjs';
 import { previewing, stopPreview, togglePreview } from './preview.mjs';
@@ -174,6 +175,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
         previewing: previewing() === p.id,
       })),
     }));
+    context.beating = beating();
     const hush = hushed();
     context.hush = hush ? { count: hush.length } : null;
     context.armed = armedList()
@@ -322,6 +324,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.classList.toggle('is-vertical', game.settings.get(MODULE_ID, 'layout') === 'vertical');
     this.element.classList.toggle('is-compact', game.settings.get(MODULE_ID, 'density') === 'compact');
     this.#showMode();
+    this.#holdToBeat(this.element.querySelector('.sd-heart'));
     this.element.querySelector('.sd-ears-target')?.addEventListener('change', (event) => {
       this.#target = event.currentTarget.value;
       this.render();
@@ -780,6 +783,29 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#prepare = target.dataset.mode === 'prepare';
     // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
     this.#showMode();
+  }
+
+  /** The heartbeat beats while its button is held, by pointer or by Space / Enter. */
+  #holdToBeat(button) {
+    if (!button || button.dataset.held) return;
+    button.dataset.held = 'wired';
+    // Let go wherever the pointer is, and even if the window was redrawn under it.
+    const release = () => {
+      for (const type of ['pointerup', 'pointercancel', 'blur']) window.removeEventListener(type, release);
+      holdHeart(false);
+    };
+    const press = () => {
+      for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, release);
+      holdHeart(true);
+    };
+    button.addEventListener('pointerdown', (event) => event.button === 0 && press());
+    const isKey = (event) => event.key === ' ' || event.key === 'Enter';
+    button.addEventListener('keydown', (event) => {
+      if (!isKey(event)) return;
+      event.preventDefault();
+      if (!event.repeat) press();
+    });
+    button.addEventListener('keyup', (event) => isKey(event) && release());
   }
 
   #showMode() {

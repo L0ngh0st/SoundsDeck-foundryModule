@@ -13,6 +13,7 @@ import { installCrossfade } from './crossfade.mjs';
 import { SoundsDeckApp } from './deck-app.mjs';
 import { applyDuck, installDucking } from './ducking.mjs';
 import { installGameEvents } from './events.mjs';
+import { beatCount, beating, followHeart, holdHeart } from './heart.mjs';
 import { installHideFromPlayers } from './hide.mjs';
 import { installHotbar } from './hotbar.mjs';
 import { installHush, toggleHush } from './hush.mjs';
@@ -196,6 +197,18 @@ export function onInit() {
       for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
     },
   });
+  // The heartbeat: held by the gamemaster, beaten by every browser. The window is not redrawn: the button is held.
+  game.settings.register(MODULE_ID, 'heart', {
+    scope: 'world',
+    config: false,
+    type: Boolean,
+    default: false,
+    onChange: (on) => {
+      followHeart(on);
+      for (const app of foundry.applications.instances.values())
+        if (app.id === MODULE_ID) app.element?.querySelector('.sd-heart')?.classList.toggle('is-beating', on);
+    },
+  });
   // Moods are the table's (Auditorium on 0.5.2, note 1): world scope, so a mood saved on one seat is there on the next.
   game.settings.register(MODULE_ID, 'moods', {
     scope: 'world',
@@ -255,6 +268,9 @@ export function onReady() {
   applyRoom();
   const room = { ...roomInstall, current: currentRoom, inRoom, build: buildRoom };
   const hush = game.user.isGM ? installHush() : null;
+  // A heartbeat left on by a page that closed while holding it is let go.
+  if (game.user.isGM && game.settings.get(MODULE_ID, 'heart')) holdHeart(false);
+  const heart = { beating, beats: beatCount, hold: holdHeart };
   // A pad's colour and icon, in its sound's settings (theme 9).
   const look = installLookFields();
   // A pad dragged onto the hotbar becomes a button (theme 6) - the gamemaster's, as the deck is.
@@ -293,6 +309,7 @@ export function onReady() {
     lateJoin,
     room,
     hush,
+    heart,
     look,
     sceneFix,
     sceneMood,

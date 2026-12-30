@@ -4,6 +4,7 @@
  *
  *   Shift+D            open or close the deck
  *   Shift+X            stop everything
+ *   Shift+J (held)     a heartbeat that speeds up, for a roll
  *   Shift+H            silence what plays, and again to bring it back ("hush")
  *   Shift+1 … Shift+8  play the bed with that number (a bed already playing is left alone)
  *   Ctrl+Shift+1 … 9   recall the mood at that place in the deck's list
@@ -19,6 +20,7 @@
 import { LAYERS } from '../core/cues.mjs';
 import { muteToggle, nudge, playBedNumber, playTrackNumber, recallMoodAt, stopEverything } from './actions.mjs';
 import { toggleCombatMusic } from './combat.mjs';
+import { holdHeart } from './heart.mjs';
 import { toggleHush } from './hush.mjs';
 
 const MODULE_ID = 'sounds-deck';
@@ -52,6 +54,20 @@ export function registerKeys({ toggleDeck }) {
   register('open', 'SOUNDS_DECK.Keys.Open', key('KeyD', ['Shift']), toggleDeck);
   register('stopAll', 'SOUNDS_DECK.Keys.StopAll', key('KeyX', ['Shift']), stopEverything);
   register('hush', 'SOUNDS_DECK.Keys.Hush', key('KeyH', ['Shift']), toggleHush);
+  // Held, not pressed: it beats until the key comes back up.
+  game.keybindings.register(MODULE_ID, 'heart', {
+    name: 'SOUNDS_DECK.Keys.Heart',
+    editable: key('KeyJ', ['Shift']),
+    restricted: true,
+    onDown: () => {
+      holdHeart(true);
+      return true;
+    },
+    onUp: () => {
+      holdHeart(false);
+      return true;
+    },
+  });
   // Shift+F, "fight": Shift+C is Foundry's own focus-chat key (read from the live bindings, 2026-09-25).
   register('combat', 'SOUNDS_DECK.Keys.Combat', key('KeyF', ['Shift']), toggleCombatMusic);
   for (let n = 1; n <= 8; n++)
