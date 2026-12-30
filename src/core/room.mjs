@@ -34,3 +34,19 @@ export const CHAINS = {
     { type: 'reverb', seconds: 1.2, dry: 0.8, wet: 0.45 },
   ],
 };
+
+/**
+ * The room one browser is in (the Composer, 2026-12-30: "one player hears it wrong"): a room given to that player
+ * alone wins over the table's, Normal included.
+ *
+ * @param {Record<string, string> | null | undefined} ears  user id -> room, only for those given one
+ */
+export const roomFor = (ears, userId, table) => roomOf(ears?.[userId] ?? table);
+
+/** The list with one player's room given, or - with no room - taken back. */
+export function giveEars(ears, userId, room) {
+  const out = { ...(ears ?? {}) };
+  if (room) out[userId] = roomOf(room);
+  else delete out[userId];
+  return out;
+}

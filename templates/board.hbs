@@ -1,5 +1,15 @@
 <section class="sounds-deck-board" aria-label="{{localize 'SOUNDS_DECK.Board'}}">
   <header class="sd-section-head"><h2 class="sd-section-title">{{localize "SOUNDS_DECK.BoardTitle"}}</h2>
+    {{#if players.length}}
+    <label class="sd-ears">{{localize "SOUNDS_DECK.Ears.For"}}
+      <select class="sd-ears-target">
+        <option value="">{{localize "SOUNDS_DECK.Ears.Table"}}</option>
+        {{#each players}}
+        <option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>
+        {{/each}}
+      </select>
+    </label>
+    {{/if}}
     <div class="sd-mode sd-rooms" role="group" aria-label="{{localize 'SOUNDS_DECK.Room.Label'}}">
       {{#each rooms}}
       <button type="button" data-action="room" data-room="{{id}}" aria-pressed="{{on}}">{{localize label}}</button>
@@ -10,6 +20,14 @@
       <button type="button" data-action="mode" data-mode="prepare" aria-pressed="false">{{localize "SOUNDS_DECK.Mode.Prepare"}}</button>
     </div>
   </header>
+  {{#if ears.length}}
+  <ul class="sd-ears-list">
+    {{#each ears}}
+    <li><i class="fa-solid fa-user" inert></i> {{name}} : {{localize room}}
+      <button type="button" data-action="earsClear" data-user="{{id}}" aria-label="{{localize 'SOUNDS_DECK.Ears.Remove' name=name}}" data-tooltip="{{localize 'SOUNDS_DECK.Ears.Remove' name=name}}"><i class="fa-solid fa-xmark" inert></i></button></li>
+    {{/each}}
+  </ul>
+  {{/if}}
   {{#if banks.length}}
   <search class="sd-filter">
     <input type="search" name="filter" placeholder="{{localize 'SOUNDS_DECK.Filter'}}" aria-label="{{localize 'SOUNDS_DECK.Filter'}}" autocomplete="off">

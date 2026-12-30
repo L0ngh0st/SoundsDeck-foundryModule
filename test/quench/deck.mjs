@@ -104,6 +104,7 @@ export function registerDeck(quench) {
           hiddenBanks: game.settings.get(ID, 'hiddenBanks'),
           levels: game.settings.get(ID, 'levels'),
           room: game.settings.get(ID, 'room'),
+          ears: game.settings.get(ID, 'ears'),
           accent: game.settings.get(ID, 'accent'),
           combatMood: game.settings.get(ID, 'combatMood'),
           combatAuto: game.settings.get(ID, 'combatAuto'),
@@ -177,6 +178,7 @@ export function registerDeck(quench) {
         await game.settings.set(ID, 'levels', S.seat.levels);
         await game.settings.set(ID, 'room', S.seat.room);
         await game.settings.set(ID, 'hush', null);
+        await game.settings.set(ID, 'ears', S.seat.ears);
         await game.settings.set(ID, 'accent', S.seat.accent);
         await game.settings.set(ID, 'combatMood', S.seat.combatMood);
         await game.settings.set(ID, 'combatAuto', S.seat.combatAuto);
@@ -705,6 +707,37 @@ export function registerDeck(quench) {
           await until(() => game.settings.get(ID, 'hush'));
           await S.api.actions.stopEverything();
           assert.isNull(game.settings.get(ID, 'hush'));
+        });
+      });
+
+      describe("one player's ears", function () {
+        this.timeout(20000);
+        const picker = () => S.app.element.querySelector('.sd-ears-target');
+        const choice = (room) => S.app.element.querySelector(`[data-action=room][data-room=${room}]`);
+        const pressed = (room) => choice(room)?.getAttribute('aria-pressed') === 'true';
+
+        it("a room given to one player leaves the table's alone, shows a label, and is taken back", async function () {
+          const player = game.users.contents.find((u) => !u.isGM);
+          if (!player) this.skip();
+          await game.settings.set(ID, 'ears', {});
+          await game.settings.set(ID, 'room', 'normal');
+          await until(() => picker() && pressed('normal'));
+          picker().value = player.id;
+          picker().dispatchEvent(new Event('change'));
+          await until(() => picker()?.value === player.id);
+          choice('water').click();
+          await until(() => game.settings.get(ID, 'ears')[player.id] === 'water' && pressed('water'));
+          assert.strictEqual(game.settings.get(ID, 'room'), 'normal', "the table's room changed");
+          assert.strictEqual(S.api.room.current(), 'normal', "the gamemaster's browser went with the player");
+          const label = () => S.app.element.querySelector('.sd-ears-list li');
+          await until(() => label());
+          assert.include(label().textContent, player.name);
+          label().querySelector('button').click();
+          await until(() => !label());
+          assert.deepEqual(game.settings.get(ID, 'ears'), {});
+          picker().value = '';
+          picker().dispatchEvent(new Event('change'));
+          await until(() => pressed('normal'));
         });
       });
 

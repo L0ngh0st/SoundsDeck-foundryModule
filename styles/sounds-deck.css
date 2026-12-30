@@ -803,11 +803,28 @@
   flex-wrap: wrap;
   gap: 2px;
 }
-.sounds-deck .sd-section-head .sd-rooms {
+/* Two lines: the title and Play / Prepare, then whom the rooms speak to and the rooms. */
+.sounds-deck .sd-section-head .sd-mode:not(.sd-rooms) {
+  order: 1;
   margin-inline-start: auto;
 }
-.sounds-deck .sd-section-head .sd-rooms + .sd-mode {
-  margin-inline-start: 0.6rem;
+.sounds-deck .sd-section-head:has(.sd-rooms)::after {
+  content: "";
+  order: 2;
+  flex-basis: 100%;
+}
+.sounds-deck .sd-section-head .sd-ears {
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sounds-deck .sd-section-head .sd-rooms {
+  order: 4;
+  margin-inline-end: auto;
+}
+.sounds-deck .sd-ears select {
+  width: auto;
 }
 .sounds-deck .sd-mode button {
   width: auto;
@@ -833,4 +850,29 @@
 .sounds-deck .sd-hush-note {
   margin: 0;
   opacity: 0.8;
+}
+
+/* Who is hearing something else (2026-12-30): always in sight until taken back. */
+.sounds-deck .sd-ears-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.sounds-deck .sd-ears-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0.3rem 0.1rem 0.7rem;
+  border: 1px solid var(--sd-accent);
+  border-radius: 1rem;
+}
+.sounds-deck .sd-ears-list button {
+  width: auto;
+  min-height: 0;
+  padding: 0 0.4rem;
+  border: 0;
+  background: transparent;
 }

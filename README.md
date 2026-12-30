@@ -37,6 +37,11 @@ players only. The headphone preview plays in the chosen room.
 it. **Bring back** fades it in again where it has got to. A sound started during the silence is heard. "Stop all" ends
 the silence too.
 
+## One player's ears
+
+In **For**, above the pads, pick a player, then a room: only that player hears the pads that way, for an agent losing
+their grip. A label stays until you remove it. The music is not touched.
+
 ## Stream Deck
 
 Elgato's own **Hotkey** action is all it takes: no plugin, and nothing to install in Foundry.

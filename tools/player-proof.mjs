@@ -278,6 +278,26 @@ try {
   await gm.ev(`(async () => { await globalThis.__sdCues.stopAll(); return 1; })()`);
   await wait(1500);
 
+  // ---- one player's ears: only measurable once a release that has it is installed (the setting is the module's own)
+  if (await player.ev("game.settings.settings.has('sounds-deck.ears')")) {
+    const heard = async (ears) => {
+      await gm.ev(`game.settings.set('sounds-deck', 'ears', ${JSON.stringify(ears)}).then(() => 1)`);
+      await wait(1500);
+      return player.ev("game.modules.get('sounds-deck').api.room.current()");
+    };
+    const seat = await player.ev('game.user.id');
+    const before = await gm.ev("JSON.stringify(game.settings.get('sounds-deck', 'ears'))");
+    const given = await heard({ [seat]: 'water' });
+    const table = await gm.ev("game.modules.get('sounds-deck').api.room.current()");
+    const taken = await heard({});
+    await heard(JSON.parse(before));
+    check(
+      "a room given to the seat alone reaches its browser and not the gamemaster's, and is taken back",
+      given === 'water' && table !== 'water' && taken !== 'water',
+      { given, table, taken },
+    );
+  }
+
   // ---- a sound for chosen players only (0.7, note 1): the seat hears what is sent to it, and nothing sent elsewhere
   const seatId = await player.ev('game.user.id');
   const heard = (src) => `[...game.audio.playing.values()].some((s) => s.src === ${JSON.stringify(src)} && s.playing)`;

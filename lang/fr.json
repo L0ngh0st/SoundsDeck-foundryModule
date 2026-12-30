@@ -1,5 +1,6 @@
 {
   "SOUNDS_DECK": {
+    "Ears": { "For": "Pour", "Table": "Toute la table", "Remove": "Rendre à {name} le son de la table" },
     "Hush": {
       "Label": "Silence",
       "Tip": "Couper en fondu ce qui joue, sans l’arrêter",

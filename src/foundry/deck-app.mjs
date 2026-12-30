@@ -25,7 +25,7 @@ import { isMuted, setLevel } from '../core/levels.mjs';
 import { bankTabs, soloBank, tickBank } from '../core/look.mjs';
 import { captureMood, isEmptyMood, moodIsOn } from '../core/moods.mjs';
 import { deckName } from '../core/names.mjs';
-import { ROOMS, roomOf } from '../core/room.mjs';
+import { giveEars, ROOMS, roomFor, roomOf } from '../core/room.mjs';
 import { logPress, playBed, playTrack, pressPad, stopEverything, tracksOf } from './actions.mjs';
 import { inCombatMusic, toggleCombatMusic } from './combat.mjs';
 import { applyDuck } from './ducking.mjs';
@@ -91,6 +91,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       cueResume: SoundsDeckApp.#onCueResume,
       mode: SoundsDeckApp.#onMode,
       room: SoundsDeckApp.#onRoom,
+      earsClear: SoundsDeckApp.#onEarsClear,
       layout: SoundsDeckApp.#onLayout,
       density: SoundsDeckApp.#onDensity,
       help: SoundsDeckApp.#onHelp,
@@ -121,6 +122,9 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Play or Prepare: a window reopens in Play, so a session never starts with the small buttons out. */
   #prepare = false;
+
+  /** Whom the room buttons speak to: '' is the whole table. A window reopens on the table. */
+  #target = '';
 
   /** Hook ids registered while the window is open, removed when it closes. */
   #hooks = [];
@@ -180,7 +184,14 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       })
       .filter(Boolean);
     const levels = { ...LEVELS_DEFAULT, ...game.settings.get(MODULE_ID, 'levels') };
-    const room = roomOf(game.settings.get(MODULE_ID, 'room'));
+    const ears = game.settings.get(MODULE_ID, 'ears') ?? {};
+    const players = game.users.contents.filter((u) => !u.isGM);
+    if (!players.some((u) => u.id === this.#target)) this.#target = '';
+    const room = roomFor(ears, this.#target, game.settings.get(MODULE_ID, 'room'));
+    context.players = players.map((u) => ({ id: u.id, name: u.name, on: u.id === this.#target }));
+    context.ears = players
+      .filter((u) => u.id in ears)
+      .map((u) => ({ id: u.id, name: u.name, room: `SOUNDS_DECK.Room.${roomOf(ears[u.id])}` }));
     context.rooms = ROOMS.map((id) => ({ id, label: `SOUNDS_DECK.Room.${id}`, on: id === room }));
     context.levels = LAYERS.map((layer) => ({
       layer,
@@ -311,6 +322,10 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.classList.toggle('is-vertical', game.settings.get(MODULE_ID, 'layout') === 'vertical');
     this.element.classList.toggle('is-compact', game.settings.get(MODULE_ID, 'density') === 'compact');
     this.#showMode();
+    this.element.querySelector('.sd-ears-target')?.addEventListener('change', (event) => {
+      this.#target = event.currentTarget.value;
+      this.render();
+    });
     const box = this.element.querySelector('.sd-filter input');
     if (box) {
       box.value = this.#filter;
@@ -744,7 +759,16 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onRoom(_event, target) {
-    await game.settings.set(MODULE_ID, 'room', roomOf(target.dataset.room));
+    const room = roomOf(target.dataset.room);
+    // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
+    const user = this.#target;
+    if (!user) return game.settings.set(MODULE_ID, 'room', room);
+    return game.settings.set(MODULE_ID, 'ears', giveEars(game.settings.get(MODULE_ID, 'ears'), user, room));
+  }
+
+  static async #onEarsClear(_event, target) {
+    const ears = giveEars(game.settings.get(MODULE_ID, 'ears'), target.dataset.user, null);
+    await game.settings.set(MODULE_ID, 'ears', ears);
   }
 
   static async #onHush() {

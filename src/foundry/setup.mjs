@@ -5,7 +5,7 @@
 import { MODES } from '../core/classify.mjs';
 import { CROSSFADE_DEFAULT_S } from '../core/crossfade.mjs';
 import { LEVELS_DEFAULT } from '../core/cues.mjs';
-import { roomOf } from '../core/room.mjs';
+import { roomFor } from '../core/room.mjs';
 import { ACCENT_CHOICES } from '../core/theme.mjs';
 import { muteToggle, nudge, playBedNumber, playTrackNumber, press, recallMoodAt, stopEverything } from './actions.mjs';
 import { endCombatMusic, installCombatMusic, startCombatMusic, toggleCombatMusic } from './combat.mjs';
@@ -31,6 +31,11 @@ export const MODULE_ID = 'sounds-deck';
 
 function rerenderDeckLate() {
   for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
+}
+
+/** Put this browser in its own room, or else the table's. */
+function applyRoom() {
+  setRoom(roomFor(game.settings.get(MODULE_ID, 'ears'), game.user.id, game.settings.get(MODULE_ID, 'room')));
 }
 
 /** init: before any document exists. */
@@ -159,16 +164,25 @@ export function onInit() {
       for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
     },
   });
-  // The room the pads are heard in: the table's, so world scope - every browser rewires its own audio.
+  // The room the pads are heard in: the table's, and the players given one of their own. World scope - every browser
+  // works out which of the two is its own and rewires its own audio.
+  const heardInNewRoom = () => {
+    applyRoom();
+    for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
+  };
   game.settings.register(MODULE_ID, 'room', {
     scope: 'world',
     config: false,
     type: String,
     default: 'normal',
-    onChange: (value) => {
-      setRoom(roomOf(value));
-      for (const app of foundry.applications.instances.values()) if (app.id === MODULE_ID) app.render();
-    },
+    onChange: heardInNewRoom,
+  });
+  game.settings.register(MODULE_ID, 'ears', {
+    scope: 'world',
+    config: false,
+    type: Object,
+    default: {},
+    onChange: heardInNewRoom,
   });
   // Silence: the sounds held quiet, for the whole table, so world scope - every browser fades its own copies.
   game.settings.register(MODULE_ID, 'hush', {
@@ -238,7 +252,7 @@ export function onReady() {
   // Room effects: every client plays its own copy, so every client has its own room. Set before anything plays.
   const roomInstall = installRoom(foundry.audio.Sound);
   if (!roomInstall.installed) console.info(`${MODULE_ID} | room effects not installed: ${roomInstall.reason}`);
-  setRoom(roomOf(game.settings.get(MODULE_ID, 'room')));
+  applyRoom();
   const room = { ...roomInstall, current: currentRoom, inRoom, build: buildRoom };
   const hush = game.user.isGM ? installHush() : null;
   // A pad's colour and icon, in its sound's settings (theme 9).
