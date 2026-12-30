@@ -3,6 +3,15 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
+## 0.6.15 - unreleased
+
+- **A console layout**: Silence, stop all, the heartbeat, "For", the room effect and Play / Prepare sit in a bar that
+  stays in sight; what is playing is a row of chips under it; levels and music are a rail beside the sounds.
+- Room effects are one **Effect** menu. A sound's volume shows when its chip is pointed at or focused.
+- Play keeps only what a game needs: saving and deleting moods, combat music and choosing banks are in Prepare, and
+  an empty Moods block is not shown.
+- Clearer words: "Stop all", "Sounds", "Nothing playing", "Heart".
+
 ## 0.6.14 - 2026-12-30
 
 - **Heartbeat**: hold the button under the levels (or Shift+J) while the dice roll; a heartbeat speeds up for the whole

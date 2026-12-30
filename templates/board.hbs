@@ -1,37 +1,38 @@
 <section class="sounds-deck-board" aria-label="{{localize 'SOUNDS_DECK.Board'}}">
-  <header class="sd-section-head"><h2 class="sd-section-title">{{localize "SOUNDS_DECK.BoardTitle"}}</h2>
-    {{#if players.length}}
-    <label class="sd-ears">{{localize "SOUNDS_DECK.Ears.For"}}
-      <select class="sd-ears-target">
-        <option value="">{{localize "SOUNDS_DECK.Ears.Table"}}</option>
-        {{#each players}}
-        <option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>
-        {{/each}}
-      </select>
-    </label>
-    {{/if}}
-    <div class="sd-mode sd-rooms" role="group" aria-label="{{localize 'SOUNDS_DECK.Room.Label'}}">
-      {{#each rooms}}
-      <button type="button" data-action="room" data-room="{{id}}" aria-pressed="{{on}}">{{localize label}}</button>
-      {{/each}}
-    </div>
-    <div class="sd-mode" role="group" aria-label="{{localize 'SOUNDS_DECK.Mode.Label'}}">
-      <button type="button" data-action="mode" data-mode="play" aria-pressed="true">{{localize "SOUNDS_DECK.Mode.Play"}}</button>
-      <button type="button" data-action="mode" data-mode="prepare" aria-pressed="false">{{localize "SOUNDS_DECK.Mode.Prepare"}}</button>
-    </div>
-  </header>
-  {{#if ears.length}}
-  <ul class="sd-ears-list">
-    {{#each ears}}
-    <li><i class="fa-solid fa-user" inert></i> {{name}} : {{localize room}}
-      <button type="button" data-action="earsClear" data-user="{{id}}" aria-label="{{localize 'SOUNDS_DECK.Ears.Remove' name=name}}" data-tooltip="{{localize 'SOUNDS_DECK.Ears.Remove' name=name}}"><i class="fa-solid fa-xmark" inert></i></button></li>
+  <section class="sd-moods{{#unless moods.length}} is-empty{{/unless}}" aria-label="{{localize 'SOUNDS_DECK.Moods'}}">
+    <header class="sd-now-head sd-section-head">
+      <h2 class="sd-section-title">{{localize "SOUNDS_DECK.Moods"}}</h2>
+      <div class="sd-combat">
+        <button type="button" class="sd-combat-toggle{{#if combat.active}} is-active{{/if}}" data-action="combatToggle" aria-pressed="{{#if combat.active}}true{{else}}false{{/if}}" aria-label="{{localize 'SOUNDS_DECK.Combat.Button'}}" data-tooltip="{{localize 'SOUNDS_DECK.Combat.Button'}}"><i class="fa-solid fa-khanda" inert></i></button>
+        <label class="sd-combat-auto" data-tooltip="{{localize 'SOUNDS_DECK.Combat.AutoHint'}}"><input type="checkbox" data-action="combatAuto" {{#if combat.auto}}checked{{/if}}> {{localize "SOUNDS_DECK.Combat.Auto"}}</label>
+      </div>
+      <button type="button" class="sd-mood-save" data-action="moodSave" data-tooltip="{{localize 'SOUNDS_DECK.MoodSave'}}" aria-label="{{localize 'SOUNDS_DECK.MoodSave'}}"><i class="fa-solid fa-floppy-disk" inert></i> {{localize "SOUNDS_DECK.MoodSaveShort"}}</button>
+    </header>
+    {{#each moods}}
+    <article class="sd-mood sd-card{{#if on}} is-playing{{/if}}" data-mood-id="{{id}}">
+      <div class="sd-card-body">
+        <header class="sd-bed-name sd-clamp" data-tooltip="{{name}}">{{name}}</header>
+        <p class="sd-bed-now sd-clamp">{{bedName}} · {{summary}}</p>
+      </div>
+      <div class="sd-card-actions">
+        <button type="button" data-action="moodRecall" aria-pressed="{{#if on}}true{{else}}false{{/if}}" aria-label="{{localize 'SOUNDS_DECK.MoodRecall'}}" data-tooltip="{{localize 'SOUNDS_DECK.MoodRecall'}}"><i class="fa-solid fa-play" inert></i></button>
+        <button type="button" class="sd-mood-combat{{#if combat}} is-combat{{/if}}" data-action="moodCombat" aria-pressed="{{#if combat}}true{{else}}false{{/if}}" aria-label="{{#if combat}}{{localize 'SOUNDS_DECK.Combat.IsCombat'}}{{else}}{{localize 'SOUNDS_DECK.Combat.Use'}}{{/if}}" data-tooltip="{{#if combat}}{{localize 'SOUNDS_DECK.Combat.IsCombat'}}{{else}}{{localize 'SOUNDS_DECK.Combat.Use'}}{{/if}}"><i class="fa-solid fa-khanda" inert></i></button>
+        <button type="button" data-action="moodDelete" aria-label="{{localize 'SOUNDS_DECK.MoodDelete'}}" data-tooltip="{{localize 'SOUNDS_DECK.MoodDelete'}}"><i class="fa-solid fa-trash" inert></i></button>
+      </div>
+    </article>
+    {{else}}
+    <p class="sd-empty">{{localize "SOUNDS_DECK.MoodNone"}}</p>
     {{/each}}
-  </ul>
-  {{/if}}
+  </section>
+
+  <header class="sd-section-head"><h2 class="sd-section-title">{{localize "SOUNDS_DECK.BoardTitle"}}</h2>
+    {{#if banks.length}}
+    <search class="sd-filter">
+      <input type="search" name="filter" placeholder="{{localize 'SOUNDS_DECK.Filter'}}" aria-label="{{localize 'SOUNDS_DECK.Filter'}}" autocomplete="off">
+    </search>
+    {{/if}}
+  </header>
   {{#if banks.length}}
-  <search class="sd-filter">
-    <input type="search" name="filter" placeholder="{{localize 'SOUNDS_DECK.Filter'}}" aria-label="{{localize 'SOUNDS_DECK.Filter'}}" autocomplete="off">
-  </search>
   <div class="sd-tabs" role="group" aria-label="{{localize 'SOUNDS_DECK.Tabs.Label'}}">
     {{#each tabs}}
     <div class="sd-tab{{#if shown}} is-shown{{/if}}" data-playlist-id="{{id}}">

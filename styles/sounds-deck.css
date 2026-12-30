@@ -795,36 +795,10 @@
 .sounds-deck:not(.is-prepare) .sounds-deck-board .sd-card-actions button:not(.is-armed, .is-previewing) {
   display: none;
 }
-.sounds-deck .sd-section-head {
-  flex-wrap: wrap;
-}
-.sounds-deck .sd-section-head .sd-mode {
+.sounds-deck .sd-mode {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px;
-}
-/* Two lines: the title and Play / Prepare, then whom the rooms speak to and the rooms. */
-.sounds-deck .sd-section-head .sd-mode:not(.sd-rooms) {
-  order: 1;
-  margin-inline-start: auto;
-}
-.sounds-deck .sd-section-head:has(.sd-rooms)::after {
-  content: "";
-  order: 2;
-  flex-basis: 100%;
-}
-.sounds-deck .sd-section-head .sd-ears {
-  order: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.sounds-deck .sd-section-head .sd-rooms {
-  order: 4;
-  margin-inline-end: auto;
-}
-.sounds-deck .sd-ears select {
-  width: auto;
 }
 .sounds-deck .sd-mode button {
   width: auto;
@@ -835,14 +809,7 @@
   color: #111;
 }
 
-/* Silence (2026-12-30): beside "stop all"; filled with the accent while it holds, so it is seen. */
-.sounds-deck .sd-now-head .sd-hush {
-  width: auto;
-  margin-inline-start: auto;
-}
-.sounds-deck .sd-now-head .sd-hush + .sd-stop-all {
-  margin-inline-start: 0;
-}
+/* Silence (2026-12-30): filled with the accent while it holds, so it is seen. */
 .sounds-deck .sd-hush[aria-pressed="true"] {
   background: var(--sd-accent);
   color: #111;
@@ -889,4 +856,201 @@
 .sounds-deck .sd-heart.is-beating {
   background: var(--sd-accent);
   color: #111;
+}
+
+/* ---- The console (the Composer, 2026-12-30, from a mock-up) ------------------------------------------------------
+   What is reached for in a hurry stays at the top, then what is playing; under them a rail (levels, music) and the
+   sounds. Only what exists is shown, and what is only used to get ready waits in Prepare. */
+.sounds-deck .window-content {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: start;
+}
+.sounds-deck.is-vertical .window-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sounds-deck .sd-bar {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-bottom: 0.4rem;
+  background: var(--background, #0b0a13);
+  border-bottom: 1px solid var(--color-border, currentColor);
+}
+.sounds-deck .sd-bar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sounds-deck .sd-bar-main button {
+  width: auto;
+  flex: 0 0 auto;
+}
+.sounds-deck .sd-bar-main .sd-big {
+  min-height: 2.6rem;
+  padding-inline: 0.8rem;
+  font-weight: bold;
+}
+.sounds-deck .sd-bar-space {
+  flex: 1 1 0;
+}
+.sounds-deck .sd-ears {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sounds-deck .sd-ears select {
+  width: auto;
+}
+.sounds-deck .sd-effect {
+  position: relative;
+}
+.sounds-deck .sd-effect summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--color-border, currentColor);
+  border-radius: 4px;
+}
+.sounds-deck .sd-effect.is-on summary {
+  border-color: var(--sd-accent);
+  outline: 1px solid var(--sd-accent);
+}
+.sounds-deck .sd-effect .sd-rooms {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 2px);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: 0.3rem;
+  border: 1px solid var(--color-border, currentColor);
+  border-radius: 6px;
+  background: var(--background, #0b0a13);
+}
+.sounds-deck .sd-effect:not([open]) .sd-rooms {
+  display: none;
+}
+.sounds-deck .sd-effect .sd-rooms button {
+  width: 100%;
+}
+/* What is playing: one chip each. A sound's volume shows when the chip is pointed at or focused; an event keeps its
+   transport in sight. */
+.sounds-deck .sd-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sounds-deck .sd-strip-title {
+  margin: 0;
+  border: none;
+  font-size: var(--font-size-12, 0.8rem);
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.sounds-deck .sd-strip p {
+  margin: 0;
+}
+.sounds-deck .sd-strip .sd-now-row {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.25rem 0.15rem 0.7rem;
+  border: 1px solid var(--sd-accent);
+  border-radius: 1rem;
+}
+.sounds-deck .sd-strip .sd-now-from {
+  display: none;
+}
+.sounds-deck .sd-strip .sd-now-name {
+  max-width: 14rem;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.sounds-deck .sd-strip .sd-now-controls button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+}
+.sounds-deck .sd-strip .sd-now-row:not(.sd-cue) .sd-volume {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  z-index: 8;
+  width: 10rem;
+  padding: 0.3rem 0;
+  background: var(--background, #0b0a13);
+  opacity: 0;
+  pointer-events: none;
+}
+.sounds-deck .sd-strip .sd-now-row:hover .sd-volume,
+.sounds-deck .sd-strip .sd-now-row:focus-within .sd-volume {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sounds-deck .sd-strip .sd-cue .sd-volume {
+  flex: 0 0 5rem;
+}
+.sounds-deck .sd-strip .sd-seek {
+  flex: 0 0 8rem;
+}
+/* The rail: levels, then music. */
+.sounds-deck .sounds-deck-left {
+  flex: none;
+}
+.sounds-deck .sd-mix .sd-level-row {
+  --bar-h: 6rem;
+}
+.sounds-deck.is-compact .sd-mix .sd-level-row {
+  --bar-h: 4.5rem;
+}
+.sounds-deck.is-vertical .sounds-deck-left {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+}
+.sounds-deck.is-vertical .sounds-deck-left > * {
+  max-height: 14rem;
+}
+.sounds-deck.is-vertical .sounds-deck-left .sounds-deck-beds {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+/* Moods, above the sounds. */
+.sounds-deck .sd-moods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.sounds-deck .sd-moods > header,
+.sounds-deck .sd-moods > p {
+  grid-column: 1 / -1;
+}
+.sounds-deck:not(.is-prepare) .sd-moods.is-empty,
+.sounds-deck:not(.is-prepare) .sd-mood-save,
+.sounds-deck:not(.is-prepare) .sd-combat-auto,
+.sounds-deck:not(.is-prepare) .sd-combat-toggle:not(.is-active),
+.sounds-deck:not(.is-prepare) .sd-moods [data-action="moodDelete"],
+.sounds-deck:not(.is-prepare) .sd-moods [data-action="moodCombat"],
+.sounds-deck:not(.is-prepare) .sd-tab input {
+  display: none;
+}
+.sounds-deck .sd-filter {
+  flex: 1 1 12rem;
+}
+.sounds-deck .sd-filter input {
+  width: 100%;
+}
+.sounds-deck .sounds-deck-beds > header {
+  grid-column: 1 / -1;
 }

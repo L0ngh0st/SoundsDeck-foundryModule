@@ -1,6 +1,6 @@
 {
   "SOUNDS_DECK": {
-    "Heart": { "Label": "Jet de dés (maintenir)", "Tip": "Maintenir pendant le jet : un cœur qui accélère" },
+    "Heart": { "Label": "Cœur", "Tip": "Maintenir pendant le jet : un cœur qui accélère" },
     "Ears": { "For": "Pour", "Table": "Toute la table", "Remove": "Rendre à {name} le son de la table" },
     "Hush": {
       "Label": "Silence",
@@ -11,6 +11,7 @@
     },
     "BedNotHeard": "{name} n’a pas démarré : la musique en cours continue.",
     "Room": {
+      "Menu": "Effet : {room}",
       "Label": "Lieu où les pads sont entendus",
       "normal": "Normal",
       "hall": "Grand hall",
@@ -38,7 +39,7 @@
     "Ducks": "Baisser la musique sous {name}",
     "DucksOn": "La musique baisse sous cet évènement - cliquer pour la garder à plein",
     "DucksOff": "La musique reste à plein sous cet évènement - cliquer pour la baisser",
-    "Filter": "Filtrer les pads - glass, heartbeat, ponctuels… (noms en anglais)",
+    "Filter": "Chercher un son…",
     "Density": "Taille des pads : confortable ou compacte",
     "EventStarted": "Évènement lancé : {name}",
     "EventPaused": "Évènement en pause : {name}",
@@ -65,8 +66,8 @@
     },
     "NowPlaying": "En cours",
     "StopAll": "Arrêter tous les sons",
-    "StopAllShort": "Tout",
-    "Silence": "Silence.",
+    "StopAllShort": "Tout arrêter",
+    "Silence": "Rien ne joue.",
     "Volume": "Volume",
     "Random": "Déclencher {name} au hasard",
     "RandomOn": "Se déclenche au hasard - cliquer pour arrêter",
@@ -223,7 +224,7 @@
       "Solo": "Afficher cette banque seule ; recliquer pour toutes les afficher"
     },
     "TrackList": "Pistes de {name}",
-    "BoardTitle": "Sounds Pad",
+    "BoardTitle": "Sons",
     "Combat": {
       "AutoName": "La musique de combat suit le suivi de combat",
       "AutoHint": "Quand le premier round d'un combat commence, l'ambiance de combat joue (choisie avec ⚔ sur une carte d'ambiance) ; à la fin du combat, ce qui jouait revient, la musique reprenant où elle s'était arrêtée. Désactivé : seuls le bouton ⚔ du deck et Maj+F la démarrent et l'arrêtent.",

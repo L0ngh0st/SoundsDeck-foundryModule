@@ -1,0 +1,76 @@
+<header class="sd-bar">
+  <div class="sd-bar-main">
+    <button type="button" class="sd-hush sd-big" data-action="hush" aria-pressed="{{#if hush}}true{{else}}false{{/if}}" {{#unless (or hush now.length)}}disabled{{/unless}} data-tooltip="{{#if hush}}{{localize 'SOUNDS_DECK.Hush.BackTip'}}{{else}}{{localize 'SOUNDS_DECK.Hush.Tip'}}{{/if}}">{{#if hush}}<i class="fa-solid fa-play" inert></i> {{localize "SOUNDS_DECK.Hush.Back"}}{{else}}<i class="fa-solid fa-volume-off" inert></i> {{localize "SOUNDS_DECK.Hush.Label"}}{{/if}}</button>
+    <button type="button" class="sd-stop-all sd-big" data-action="stopAll" {{#unless (or now.length armed.length)}}disabled{{/unless}} data-tooltip="{{localize 'SOUNDS_DECK.StopAll'}}" aria-label="{{localize 'SOUNDS_DECK.StopAll'}}"><i class="fa-solid fa-stop" inert></i> {{localize "SOUNDS_DECK.StopAllShort"}}</button>
+    <button type="button" class="sd-heart sd-big{{#if beating}} is-beating{{/if}}" data-tooltip="{{localize 'SOUNDS_DECK.Heart.Tip'}}"><i class="fa-solid fa-heart-pulse" inert></i> {{localize "SOUNDS_DECK.Heart.Label"}}</button>
+    <span class="sd-bar-space"></span>
+    {{#if players.length}}
+    <label class="sd-ears">{{localize "SOUNDS_DECK.Ears.For"}}
+      <select class="sd-ears-target">
+        <option value="">{{localize "SOUNDS_DECK.Ears.Table"}}</option>
+        {{#each players}}
+        <option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>
+        {{/each}}
+      </select>
+    </label>
+    {{/if}}
+    <details class="sd-effect{{#if effectOn}} is-on{{/if}}">
+      <summary><i class="fa-solid fa-wand-magic-sparkles" inert></i> {{localize "SOUNDS_DECK.Room.Menu" room=roomName}}</summary>
+      <div class="sd-mode sd-rooms" role="group" aria-label="{{localize 'SOUNDS_DECK.Room.Label'}}">
+        {{#each rooms}}
+        <button type="button" data-action="room" data-room="{{id}}" aria-pressed="{{on}}">{{localize label}}</button>
+        {{/each}}
+      </div>
+    </details>
+    <div class="sd-mode" role="group" aria-label="{{localize 'SOUNDS_DECK.Mode.Label'}}">
+      <button type="button" data-action="mode" data-mode="play" aria-pressed="true">{{localize "SOUNDS_DECK.Mode.Play"}}</button>
+      <button type="button" data-action="mode" data-mode="prepare" aria-pressed="false">{{localize "SOUNDS_DECK.Mode.Prepare"}}</button>
+    </div>
+  </div>
+  <section class="sd-strip" aria-label="{{localize 'SOUNDS_DECK.NowPlaying'}}">
+    <h2 class="sd-strip-title">{{localize "SOUNDS_DECK.NowPlaying"}}</h2>
+    {{#if hush}}<p class="sd-hush-note" role="status">{{localize "SOUNDS_DECK.Hush.Waiting" count=hush.count}}</p>{{/if}}
+  {{#each now}}
+  <div class="sd-now-row sd-kind-{{kind}} is-{{state}}{{#if isCue}} sd-cue{{/if}}" data-kind="{{kind}}" data-playlist-id="{{playlistId}}" data-sound-id="{{soundId}}">
+    <div class="sd-now-text">
+      <span class="sd-now-name sd-clamp" data-tooltip="{{name}}">{{name}}</span>
+      <span class="sd-now-from">{{from}}</span>
+    </div>
+    <div class="sd-now-controls">
+      {{#if isCue}}
+      {{#if isPlaying}}
+      <button type="button" data-action="cuePause" aria-label="{{localize 'SOUNDS_DECK.Pause'}}" data-tooltip="{{localize 'SOUNDS_DECK.Pause'}}"><i class="fa-solid fa-pause" inert></i></button>
+      {{else}}
+      <button type="button" data-action="cueResume" aria-label="{{localize 'SOUNDS_DECK.Resume'}}" data-tooltip="{{localize 'SOUNDS_DECK.Resume'}}"><i class="fa-solid fa-play" inert></i></button>
+      {{/if}}
+      <input type="range" class="sd-seek" min="0" max="1" step="1" value="0" aria-label="{{localize 'SOUNDS_DECK.Position'}}">
+      <span class="sd-cue-time">{{at}}</span>
+      {{/if}}
+      <input type="range" class="sd-volume" min="0" max="1" step="0.05" value="{{volumeInput}}" aria-label="{{localize 'SOUNDS_DECK.Volume'}}" data-tooltip="{{localize 'SOUNDS_DECK.Volume'}}">
+      <button type="button" data-action="nowStop" aria-label="{{localize 'SOUNDS_DECK.Stop'}}" data-tooltip="{{localize 'SOUNDS_DECK.Stop'}}"><i class="fa-solid fa-stop" inert></i></button>
+    </div>
+  </div>
+  {{else}}
+  {{#unless armed.length}}<p class="sd-empty">{{localize "SOUNDS_DECK.Silence"}}</p>{{/unless}}
+  {{/each}}
+  {{#each armed}}
+  <div class="sd-now-row sd-kind-random" data-kind="random" data-playlist-id="{{playlistId}}" data-sound-id="{{soundId}}">
+    <div class="sd-now-text">
+      <span class="sd-now-name sd-clamp" data-tooltip="{{name}}"><i class="fa-solid fa-dice" inert></i> {{name}}</span>
+      <span class="sd-now-from">{{from}} · {{localize "SOUNDS_DECK.RandomArmed"}}</span>
+    </div>
+    <div class="sd-now-controls">
+      <button type="button" data-action="disarm" aria-label="{{localize 'SOUNDS_DECK.Disarm'}}" data-tooltip="{{localize 'SOUNDS_DECK.Disarm'}}"><i class="fa-solid fa-stop" inert></i></button>
+    </div>
+  </div>
+  {{/each}}
+    {{#if ears.length}}
+    <ul class="sd-ears-list">
+      {{#each ears}}
+      <li><i class="fa-solid fa-user" inert></i> {{name}} : {{localize room}}
+        <button type="button" data-action="earsClear" data-user="{{id}}" aria-label="{{localize 'SOUNDS_DECK.Ears.Remove' name=name}}" data-tooltip="{{localize 'SOUNDS_DECK.Ears.Remove' name=name}}"><i class="fa-solid fa-xmark" inert></i></button></li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </section>
+</header>

@@ -27,24 +27,24 @@ in your world, then open the deck from the **Sounds Deck** button at the top of 
 
 ## Room effects
 
-The row above the pads (**Normal · Great hall · Through a wall · Radio · Under water**) changes how the pads sound for
+The **Effect** menu in the top bar (**Normal · Great hall · Through a wall · Radio · Under water**) changes how the pads sound for
 everyone at the table, including sounds already playing. The music stays as it is, and so does a sound sent to chosen
 players only. The headphone preview plays in the chosen room.
 
 ## Silence
 
-**Silence**, beside "stop all" (or **Shift+H**), fades everything that is playing for the whole table without stopping
+**Silence**, in the top bar (or **Shift+H**), fades everything that is playing for the whole table without stopping
 it. **Bring back** fades it in again where it has got to. A sound started during the silence is heard. "Stop all" ends
 the silence too.
 
 ## One player's ears
 
-In **For**, above the pads, pick a player, then a room: only that player hears the pads that way, for an agent losing
+In **For**, in the top bar, pick a player, then a room: only that player hears the pads that way, for an agent losing
 their grip. A label stays until you remove it. The music is not touched.
 
 ## Heartbeat
 
-Hold the button under the levels (or **Shift+J**) while the dice roll: every browser hears a heartbeat that speeds up,
+Hold **Heart** in the top bar (or **Shift+J**) while the dice roll: every browser hears a heartbeat that speeds up,
 until you let go. It follows the **Effects** level, and it stops by itself after 30 seconds.
 
 ## Stream Deck

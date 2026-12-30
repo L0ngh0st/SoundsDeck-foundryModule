@@ -383,15 +383,31 @@ export function registerDeck(quench) {
           await shots.stopAll();
         });
 
-        it('the layout switch changes the direction, never the markup order', async () => {
+        it('the layout switch changes the columns, never the markup order', async () => {
           const content = () => S.app.element.querySelector('.window-content');
+          const columns = () => getComputedStyle(content()).gridTemplateColumns.split(' ').length;
           const order = () => [...content().children].map((c) => c.className.split(' ')[0]).join(',');
-          const before = { dir: getComputedStyle(content()).flexDirection, order: order() };
+          const before = order();
+          assert.strictEqual(before, 'sd-bar,sounds-deck-left,sounds-deck-board');
+          assert.strictEqual(columns(), 2);
           await S.app.options.actions.layout.call(S.app);
           await until(() => S.app.element.classList.contains('is-vertical'));
-          assert.strictEqual(before.dir, 'row');
-          assert.strictEqual(getComputedStyle(content()).flexDirection, 'column');
-          assert.strictEqual(order(), before.order);
+          assert.strictEqual(columns(), 1);
+          assert.strictEqual(order(), before);
+        });
+
+        it('Play keeps only what a game needs; Prepare brings the rest', async () => {
+          const shown = (sel) => {
+            const el = S.app.element.querySelector(sel);
+            return Boolean(el) && el.getClientRects().length > 0;
+          };
+          const prep = ['.sd-mood-save', '.sd-combat-auto', '.sd-tab input'];
+          for (const sel of prep) assert.isFalse(shown(sel), `${sel} shows in Play`);
+          for (const sel of ['[data-action=hush]', '[data-action=stopAll]', '.sd-heart', '.sd-effect summary'])
+            assert.isTrue(shown(sel), `${sel} is missing from the bar`);
+          S.app.element.querySelector('[data-mode=prepare]').click();
+          for (const sel of prep) assert.isTrue(shown(sel), `${sel} is missing from Prepare`);
+          S.app.element.querySelector('[data-mode=play]').click();
         });
 
         it('compact makes the pads smaller, and the seat keeps its choice', async () => {
