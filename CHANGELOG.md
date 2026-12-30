@@ -3,7 +3,7 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
-## 0.6.17 - unreleased
+## 0.6.17 - 2026-12-30
 
 - **What is on the deck**: in Prepare, or whenever the deck is empty, every playlist gets Music, Effects, Loops or
   Events in one press - no naming rule to learn. A second press takes it off and gives it back its name and mode.
