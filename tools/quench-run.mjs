@@ -67,6 +67,7 @@ for (const f of files) visit(f);
 const payload = {
   mods: ordered.map((f) => [f, sources[f]]),
   templates: {
+    TEMPLATE_BAR: await readFile(path.join(ROOT, 'templates/bar.hbs'), 'utf8'),
     TEMPLATE_BEDS: await readFile(path.join(ROOT, 'templates/beds.hbs'), 'utf8'),
     TEMPLATE_BOARD: await readFile(path.join(ROOT, 'templates/board.hbs'), 'utf8'),
   },

@@ -40,6 +40,7 @@ import { applyAccent, cardFor, cardKey, ripple } from './theme.mjs';
 
 export const TEMPLATE_BEDS = 'modules/sounds-deck/templates/beds.hbs';
 export const TEMPLATE_BOARD = 'modules/sounds-deck/templates/board.hbs';
+export const TEMPLATE_BAR = 'modules/sounds-deck/templates/bar.hbs';
 const MODULE_ID = 'sounds-deck';
 /** The presses that ripple their card: a pad, a bed's play, skip and stop, a mood's recall - not the small switches. */
 const RIPPLE_ACTIONS = new Set(['pad', 'play', 'skip', 'stop', 'moodRecall', 'track']);
@@ -107,10 +108,11 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     },
   };
 
-  // Beds first, board second, in the MARKUP as well as on screen: the layout switch changes the flex direction,
+  // The bar, then the rail, then the sounds, in the MARKUP as well as on screen: the layout switch changes the columns,
   // never the order, so the keyboard and a screen reader meet the parts in the order the eye does (Accessibility
   // Specialist, Auditorium 2026-09-24).
   static PARTS = {
+    bar: { template: TEMPLATE_BAR },
     beds: { template: TEMPLATE_BEDS },
     board: { template: TEMPLATE_BOARD },
   };
@@ -195,6 +197,9 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       .filter((u) => u.id in ears)
       .map((u) => ({ id: u.id, name: u.name, room: `SOUNDS_DECK.Room.${roomOf(ears[u.id])}` }));
     context.rooms = ROOMS.map((id) => ({ id, label: `SOUNDS_DECK.Room.${id}`, on: id === room }));
+    // The effect menu says which room is on without being opened, and stands out when it is not the plain one.
+    context.roomName = game.i18n.localize(`SOUNDS_DECK.Room.${room}`);
+    context.effectOn = room !== ROOMS[0];
     context.levels = LAYERS.map((layer) => ({
       layer,
       label: game.i18n.localize(`SOUNDS_DECK.Layer.${layer}`),
@@ -230,7 +235,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     // A start mark (note 2) changes nothing on screen: redrawing for it restarted a loading card's pulse mid-way.
-    const rerender = (_doc, change) => !onlyStartMark(change) && this.render({ parts: ['beds', 'board'] });
+    const rerender = (_doc, change) => !onlyStartMark(change) && this.render({ parts: ['bar', 'beds', 'board'] });
     for (const hook of [
       'createPlaylist',
       'updatePlaylist',

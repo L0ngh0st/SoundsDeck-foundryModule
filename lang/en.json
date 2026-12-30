@@ -1,6 +1,6 @@
 {
   "SOUNDS_DECK": {
-    "Heart": { "Label": "Heartbeat (hold)", "Tip": "Hold while the dice roll: a heartbeat that speeds up" },
+    "Heart": { "Label": "Heart", "Tip": "Hold while the dice roll: a heartbeat that speeds up" },
     "Ears": { "For": "For", "Table": "The whole table", "Remove": "Give {name} the table’s sound back" },
     "Hush": {
       "Label": "Silence",
@@ -11,6 +11,7 @@
     },
     "BedNotHeard": "{name} did not start: the music was left as it was.",
     "Room": {
+      "Menu": "Effect: {room}",
       "Label": "Room the pads are heard in",
       "normal": "Normal",
       "hall": "Great hall",
@@ -38,7 +39,7 @@
     "Ducks": "Lower the music under {name}",
     "DucksOn": "The music drops under this event - click to keep it at full",
     "DucksOff": "The music stays at full under this event - click to lower it",
-    "Filter": "Filter the pads - glass, heartbeat, ponctuels…",
+    "Filter": "Find a sound…",
     "Density": "Pad size: comfortable or compact",
     "EventStarted": "Event started: {name}",
     "EventPaused": "Event paused: {name}",
@@ -65,8 +66,8 @@
     },
     "NowPlaying": "Now playing",
     "StopAll": "Stop every sound",
-    "StopAllShort": "All",
-    "Silence": "Silence.",
+    "StopAllShort": "Stop all",
+    "Silence": "Nothing playing.",
     "Volume": "Volume",
     "Random": "Fire {name} at random moments",
     "RandomOn": "Firing at random moments - click to stop",
@@ -223,7 +224,7 @@
       "Solo": "Show this bank alone; click again to show them all"
     },
     "TrackList": "Tracks of {name}",
-    "BoardTitle": "Sounds Pad",
+    "BoardTitle": "Sounds",
     "Combat": {
       "AutoName": "Combat music follows the combat tracker",
       "AutoHint": "When a fight's first round begins, the combat mood plays (chosen with ⚔ on a mood card); when the fight ends, what played before comes back, the music resuming where it left off. Off: only the deck's ⚔ button and Shift+F start and end it.",

@@ -41,7 +41,11 @@ async function list(dir) {
   return out;
 }
 const FILES = (await list('src')).filter((f) => f !== 'src/sounds-deck.mjs');
-const TEMPLATES = { TEMPLATE_BEDS: 'templates/beds.hbs', TEMPLATE_BOARD: 'templates/board.hbs' };
+const TEMPLATES = {
+  TEMPLATE_BAR: 'templates/bar.hbs',
+  TEMPLATE_BEDS: 'templates/beds.hbs',
+  TEMPLATE_BOARD: 'templates/board.hbs',
+};
 // The scenes the Delta Green world binds to 8 · The Board, and its quiet doorway (knowledge repo, scene-beds.mjs).
 // Renamed into French in the world on 2026-09-28 (knowledge repo, #181).
 const DOORWAY = 'Accueil';
@@ -140,17 +144,21 @@ const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.i
 const ACCENT = arg('--accent');
 const LIT = process.argv.includes('--lit');
 const PREPARE = process.argv.includes('--prepare');
+const COLUMNS = process.argv.includes('--columns');
 if (SHOW) {
   const opened = await cdp.ev(`(async () => {
     if (game.users.some((u) => u.active && u.id !== game.user.id)) return JSON.stringify({ refused: 'someone is connected' });
     ${LOAD}
     const accentSeat = { accent: game.settings.get('sounds-deck', 'accent'), custom: game.settings.get('sounds-deck', 'accentCustom') };
+    const layout = game.settings.get('sounds-deck', 'layout');
+    if (${COLUMNS}) await game.settings.set('sounds-deck', 'layout', 'horizontal');
     const accent = ${JSON.stringify(ACCENT)};
     if (accent?.startsWith('#')) {
       await game.settings.set('sounds-deck', 'accentCustom', accent);
       await game.settings.set('sounds-deck', 'accent', 'custom');
     } else if (accent) await game.settings.set('sounds-deck', 'accent', accent);
     globalThis.__sdCleanup = async () => {
+      await game.settings.set('sounds-deck', 'layout', layout);
       await game.settings.set('sounds-deck', 'accent', accentSeat.accent);
       await game.settings.set('sounds-deck', 'accentCustom', accentSeat.custom);
       await cleanup();
