@@ -9,13 +9,17 @@
  */
 import { classify } from '../core/classify.mjs';
 import { eventsOf, GAME_EVENTS, padFor, weaponNames } from '../core/events.mjs';
+import { send } from './aparte.mjs';
 
 const MODULE_ID = 'sounds-deck';
 
 /** What each roll of a message is, read from Delta Green's own roll classes. */
 function describe(roll) {
   const kind = roll?.constructor?.name;
-  if (kind === 'DGPercentileRoll') return { kind: 'percentile', critical: roll.isCritical, success: roll.isSuccess };
+  if (kind === 'DGPercentileRoll') {
+    const skill = roll.type === 'skill' ? [roll.key, roll.localizedKey] : undefined;
+    return { kind: 'percentile', critical: roll.isCritical, success: roll.isSuccess, type: roll.type, skill };
+  }
   if (kind === 'DGSanityDamageRoll') return { kind: 'sanity' };
   if (kind === 'DGDamageRoll' || kind === 'DGLethalityRoll') {
     return { kind: 'weapon', weapon: roll.item?.name ?? roll.options?.item?.name ?? null };
@@ -31,10 +35,19 @@ function eventPads() {
     for (const s of playlist.sounds) {
       const flag = s.getFlag(MODULE_ID, 'event');
       if (!GAME_EVENTS.includes(flag?.on)) continue;
-      pads.push({ playlistId: playlist.id, soundId: s.id, event: flag.on, weapons: weaponNames(flag.weapons) });
+      const names = weaponNames(flag.weapons);
+      pads.push({ playlistId: playlist.id, soundId: s.id, event: flag.on, weapons: names, heard: flag.heard });
     }
   }
   return pads;
+}
+
+/** The player whose roll it was: its author, or, when the gamemaster rolled for them, the actor's player. */
+function rollerOf(message) {
+  const author = message.author;
+  if (author && !author.isGM) return author;
+  const actor = game.actors.get(message.speaker?.actor);
+  return actor ? game.users.find((u) => !u.isGM && u.active && actor.testUserPermission(u, 'OWNER')) : null;
 }
 
 /**
@@ -47,10 +60,15 @@ export async function playEvents(message) {
   const pads = eventPads();
   for (const happened of eventsOf((message?.rolls ?? []).map(describe))) {
     const pick = padFor(pads, happened);
+    const roller = pick && pads.find((p) => p.soundId === pick.soundId)?.heard === 'roller';
     const playlist = pick && game.playlists.get(pick.playlistId);
     const sound = playlist?.sounds.get(pick.soundId);
     if (!sound) continue;
-    if (!sound.playing) await playlist.playSound(sound);
+    if (roller) {
+      // For the roller alone: with no such player there, nobody - never the table.
+      const user = rollerOf(message);
+      if (!user || !(await send(sound, user.id))) continue;
+    } else if (!sound.playing) await playlist.playSound(sound);
     played.push(sound.id);
   }
   return played;
@@ -80,7 +98,9 @@ function addEventFields(app, element) {
   group.innerHTML = `<label>${L('Label')}</label>
     <div class="form-fields">
       <select name="flags.${MODULE_ID}.event.on"><option value=""></option>${options}</select>
-      <label>${L('Weapons')} <input type="text" name="flags.${MODULE_ID}.event.weapons"${weapons} placeholder="Glock 17, Shotgun"></label>
+      <label>${L('Heard')} <select name="flags.${MODULE_ID}.event.heard">
+        <option value="">${L('Table')}</option><option value="roller"${flag.heard === 'roller' ? ' selected' : ''}>${L('Roller')}</option></select></label>
+      <label>${L('Weapons')} <input type="text" name="flags.${MODULE_ID}.event.weapons"${weapons} placeholder="Alertness, Glock 17"></label>
     </div>
     <p class="hint">${L('Hint')}</p>`;
   anchor.after(group);

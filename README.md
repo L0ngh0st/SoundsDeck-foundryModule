@@ -28,8 +28,7 @@ in your world, then open the deck from the **Sounds Deck** button at the top of 
 ## Room effects
 
 The **Effect** menu in the top bar (**Normal · Great hall · Through a wall · Radio · Under water**) changes how the pads sound for
-everyone at the table, including sounds already playing. The music stays as it is, and so does a sound sent to chosen
-players only. The headphone preview plays in the chosen room.
+everyone at the table, including sounds already playing. The music stays as it is. The headphone preview plays in the chosen room.
 
 ## Silence
 
@@ -37,10 +36,19 @@ players only. The headphone preview plays in the chosen room.
 it. **Bring back** fades it in again where it has got to. A sound started during the silence is heard. "Stop all" ends
 the silence too.
 
-## One player's ears
+## One player alone
 
-In **For**, in the top bar, pick a player, then a room: only that player hears the pads that way, for an agent losing
-their grip. A label stays until you remove it. The music is not touched.
+In **For**, in the top bar, click a player's name:
+
+- **once**: the next pad you press is for that player only, then everything goes back to everyone;
+- **again**: locked, for an aside: pads and the **Effect** menu are theirs until **End the aside**, which also stops
+  what was sent and gives them the table's sound back.
+
+A loop sent to a player loops until you press its chip or its pad. Music stays the table's. You hear what you send,
+quietly. If the player is not connected, nothing plays: never the table by mistake.
+
+A pad can also answer a roll by itself (its sound's settings, **Plays on**): a skill passed or failed, a failed Sanity
+test, a loss... **Heard by: the player who rolled**. These rolls are Delta Green's.
 
 ## Heartbeat
 
@@ -136,8 +144,7 @@ deck**, on by default; turn it off to see both on the pads. The filter searches 
   Music you picked by hand keeps playing into a scene that has none of its own.
 - **Ducking.** While an event plays, the music drops about 10 dB and comes back by itself - in every player's browser.
   The small speaker on an event's pad turns this off for that event.
-- **For chosen players only.** The 👤 on a pad sends it to the players you tick - a whisper only one agent hears. It
-  plays once, and you hear it quietly.
+- **For one player.** A click on a name in **For** sends the next pad to them alone; see *One player alone*.
 - **Colour, icon, tabs.** In a pad's sound settings, give it a colour and an icon. Each bank has a tab above the
   board: click its name to show that bank alone (again for all), tick others to show them alongside. A search still
   looks in every bank.

@@ -27,13 +27,13 @@ import { captureMood, isEmptyMood, moodIsOn } from '../core/moods.mjs';
 import { deckName } from '../core/names.mjs';
 import { giveEars, ROOMS, roomFor, roomOf } from '../core/room.mjs';
 import { logPress, playBed, playTrack, pressPad, stopEverything, tracksOf } from './actions.mjs';
+import { choose, sent, speakingTo, stopSent, toEveryone } from './aparte.mjs';
 import { inCombatMusic, toggleCombatMusic } from './combat.mjs';
 import { applyDuck } from './ducking.mjs';
 import { beating, holdHeart } from './heart.mjs';
 import { hushed, toggleHush } from './hush.mjs';
 import { recallMood } from './mood-recall.mjs';
 import { previewing, stopPreview, togglePreview } from './preview.mjs';
-import { lastRecipients, sendPrivately } from './private.mjs';
 import { arm, armedList, disarm, isArmed } from './random.mjs';
 import { snapshot } from './snapshot.mjs';
 import { applyAccent, cardFor, cardKey, ripple } from './theme.mjs';
@@ -82,7 +82,9 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       tracksToggle: SoundsDeckApp.#onTracksToggle,
       track: SoundsDeckApp.#onTrack,
       bankTick: SoundsDeckApp.#onBankTick,
-      private: SoundsDeckApp.#onPrivate,
+      who: SoundsDeckApp.#onWho,
+      aparteEnd: SoundsDeckApp.#onAparteEnd,
+      sentStop: SoundsDeckApp.#onSentStop,
       nowStop: SoundsDeckApp.#onNowStop,
       stopAll: SoundsDeckApp.#onStopAll,
       hush: SoundsDeckApp.#onHush,
@@ -125,9 +127,6 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Play or Prepare: a window reopens in Play, so a session never starts with the small buttons out. */
   #prepare = false;
-
-  /** Whom the room buttons speak to: '' is the whole table. A window reopens on the table. */
-  #target = '';
 
   /** Hook ids registered while the window is open, removed when it closes. */
   #hooks = [];
@@ -190,9 +189,23 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const levels = { ...LEVELS_DEFAULT, ...game.settings.get(MODULE_ID, 'levels') };
     const ears = game.settings.get(MODULE_ID, 'ears') ?? {};
     const players = game.users.contents.filter((u) => !u.isGM);
-    if (!players.some((u) => u.id === this.#target)) this.#target = '';
-    const room = roomFor(ears, this.#target, game.settings.get(MODULE_ID, 'room'));
-    context.players = players.map((u) => ({ id: u.id, name: u.name, on: u.id === this.#target }));
+    // Whom the pads and the effect speak to. A player who left is no longer spoken to.
+    if (speakingTo().user && !players.some((u) => u.id === speakingTo().user)) toEveryone();
+    const who = speakingTo();
+    const room = roomFor(ears, who.user, game.settings.get(MODULE_ID, 'room'));
+    context.everyone = !who.user;
+    context.players = players.map((u) => ({
+      id: u.id,
+      name: u.name,
+      on: u.id === who.user,
+      locked: u.id === who.user && who.locked,
+    }));
+    const nameOf = (id) => game.users.get(id)?.name ?? '?';
+    context.aside = who.user ? { name: nameOf(who.user), locked: who.locked } : null;
+    context.sent = sent().map((e) => {
+      const sound = game.playlists.get(e.playlistId)?.sounds.get(e.soundId);
+      return { id: e.id, name: shown(sound?.name ?? '?'), to: nameOf(e.to) };
+    });
     context.ears = players
       .filter((u) => u.id in ears)
       .map((u) => ({ id: u.id, name: u.name, room: `SOUNDS_DECK.Room.${roomOf(ears[u.id])}` }));
@@ -243,6 +256,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       'updatePlaylistSound',
       'soundsDeckRandom',
       'soundsDeckPreview',
+      'soundsDeckAparte',
     ]) {
       this.#hooks.push([hook, Hooks.on(hook, rerender)]);
     }
@@ -297,7 +311,6 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       paused: 'SOUNDS_DECK.EventPaused',
       stopped: 'SOUNDS_DECK.EventStopped',
       preview: 'SOUNDS_DECK.PreviewStarted',
-      private: 'SOUNDS_DECK.Private.Sent',
     };
     live.textContent = changes.map((c) => game.i18n.format(key[c.kind], { name: c.name })).join(' · ');
   }
@@ -330,10 +343,6 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.classList.toggle('is-compact', game.settings.get(MODULE_ID, 'density') === 'compact');
     this.#showMode();
     this.#holdToBeat(this.element.querySelector('.sd-heart'));
-    this.element.querySelector('.sd-ears-target')?.addEventListener('change', (event) => {
-      this.#target = event.currentTarget.value;
-      this.render();
-    });
     const box = this.element.querySelector('.sd-filter input');
     if (box) {
       box.value = this.#filter;
@@ -351,6 +360,11 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
     this.#applyFilter();
+    // A pad sounding for one player only is marked apart from what the table hears.
+    for (const e of sent()) {
+      const bank = this.element.querySelector(`.sd-bank[data-playlist-id="${e.playlistId}"]`);
+      bank?.querySelector(`.sd-pad[data-sound-id="${e.soundId}"]`)?.classList.add('is-private');
+    }
     for (const input of this.element.querySelectorAll('.sd-cue .sd-seek')) {
       input.addEventListener('change', () => SoundsDeckApp.#seek(input));
     }
@@ -418,6 +432,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _onClose(options) {
+    toEveryone(); // a lock nobody can see must not catch the next key press
     clearInterval(this.#ticker);
     this.#ticker = null;
     const { left, top, width, height } = this.position;
@@ -480,40 +495,22 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (sound) return pressPad(playlist, sound);
   }
 
-  /**
-   * The 👤 on a pad (0.7, note 1): tick who hears it, then Send - it plays once on their machines, quietly in this ear.
-   * The players last sent to are ticked again if they are still connected: whispers tend to go to the same agent twice.
-   */
-  static async #onPrivate(_event, target) {
-    const playlist = SoundsDeckApp.#playlistOf(target);
-    const sound = playlist?.sounds.get(target.dataset.soundId);
-    if (!sound) return;
-    const players = game.users.filter((u) => u.active && u.id !== game.user.id);
-    if (!players.length) return ui.notifications.warn('SOUNDS_DECK.Private.NoPlayers', { localize: true });
-    const ticked = new Set(lastRecipients());
-    const name = deckName(sound.name, game.settings.get(MODULE_ID, 'hideSources'));
-    const esc = foundry.utils.escapeHTML;
-    const rows = players.map(
-      (u) =>
-        `<label class="sd-private-player"><input type="checkbox" name="to" value="${u.id}"${ticked.has(u.id) ? ' checked' : ''}> ${esc(u.name)}</label>`,
-    );
-    const chosen = await foundry.applications.api.DialogV2.prompt({
-      window: { title: 'SOUNDS_DECK.Private.Title', icon: 'fa-solid fa-user' },
-      classes: ['sounds-deck-private'],
-      content: `<p>${game.i18n.format('SOUNDS_DECK.Private.Intro', { name: esc(name) })}</p>${rows.join('')}`,
-      ok: {
-        label: 'SOUNDS_DECK.Private.Send',
-        callback: (_e, button) => [...button.form.querySelectorAll('input[name=to]:checked')].map((i) => i.value),
-      },
-      rejectClose: false,
-    });
-    if (!chosen?.length) return undefined;
-    const sent = sendPrivately(sound, chosen);
-    if (!sent.length) return ui.notifications.warn('SOUNDS_DECK.Private.NoPlayers', { localize: true });
-    await logPress('private', sound.name, playlist.name);
-    const names = sent.map((id) => game.users.get(id)?.name).join(', ');
-    // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
-    this.#announce([{ kind: 'private', name: `${names} - ${name}` }]);
+  /** A name in "For": one sound; again, locked; again, everyone. */
+  static #onWho(_event, target) {
+    choose(target.dataset.user);
+  }
+
+  /** The end of an aside: what was sent to that player stops, their ears are given back. */
+  static async #onAparteEnd() {
+    const { user } = speakingTo();
+    toEveryone();
+    await stopSent((e) => e.to === user);
+    const ears = game.settings.get(MODULE_ID, 'ears') ?? {};
+    if (user in ears) await game.settings.set(MODULE_ID, 'ears', giveEars(ears, user, null));
+  }
+
+  static async #onSentStop(_event, target) {
+    await stopSent((e) => e.id === target.dataset.sent);
   }
 
   /** ⚔ on a mood card: this mood is what a fight brings - or, pressed again, no combat mood. One at most. */
@@ -769,7 +766,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onRoom(_event, target) {
     const room = roomOf(target.dataset.room);
     // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
-    const user = this.#target;
+    const user = speakingTo().user;
     if (!user) return game.settings.set(MODULE_ID, 'room', room);
     return game.settings.set(MODULE_ID, 'ears', giveEars(game.settings.get(MODULE_ID, 'ears'), user, room));
   }

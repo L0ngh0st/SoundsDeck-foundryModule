@@ -16,8 +16,16 @@ describe('eventsOf - what a chat message rolled', () => {
     assert.deepEqual(eventsOf([{ kind: 'other' }]), []);
     assert.deepEqual(eventsOf([{ kind: 'sanity' }, { kind: 'sanity' }]), [{ event: 'sanityLoss' }]);
   });
-  it('the four events of his design', () =>
-    assert.deepEqual(GAME_EVENTS, ['critSuccess', 'critFailure', 'sanityLoss', 'weapon']));
+  it('the events of his design', () =>
+    assert.deepEqual(GAME_EVENTS, [
+      'critSuccess',
+      'critFailure',
+      'skillSuccess',
+      'skillFailure',
+      'sanityFailure',
+      'sanityLoss',
+      'weapon',
+    ]));
 });
 
 describe('weaponNames', () => {
@@ -44,4 +52,27 @@ describe('padFor - which pad answers an event', () => {
     assert.equal(padFor(pads, { event: 'weapon', weapon: null }).soundId, 'bang');
   });
   it('an event no pad answers plays nothing', () => assert.equal(padFor(pads, { event: 'sanityLoss' }), null));
+});
+
+describe('skill and Sanity rolls, and names', () => {
+  const skill = {
+    kind: 'percentile',
+    type: 'skill',
+    critical: false,
+    success: true,
+    skill: ['alertness', 'Vigilance'],
+  };
+  it('a skill passed or failed, and a failed Sanity test', () => {
+    assert.deepEqual(eventsOf([skill]), [{ event: 'skillSuccess', skill: ['alertness', 'Vigilance'] }]);
+    assert.equal(eventsOf([{ ...skill, success: false }])[0].event, 'skillFailure');
+    const san = { kind: 'percentile', type: 'sanity', critical: false, success: false };
+    assert.deepEqual(eventsOf([san]), [{ event: 'sanityFailure' }]);
+    assert.deepEqual(eventsOf([{ ...san, success: true }]), []);
+  });
+  it('a pad naming the skill answers it, by key or by name; another skill does not', () => {
+    const pads = [{ playlistId: 'p', soundId: 'roar', event: 'skillSuccess', weapons: ['vigilance'] }];
+    const happened = eventsOf([skill])[0];
+    assert.equal(padFor(pads, happened).soundId, 'roar');
+    assert.equal(padFor(pads, { event: 'skillSuccess', skill: ['search'] }), null);
+  });
 });

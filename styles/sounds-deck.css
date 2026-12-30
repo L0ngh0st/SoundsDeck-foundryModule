@@ -1054,3 +1054,62 @@
 .sounds-deck .sounds-deck-beds > header {
   grid-column: 1 / -1;
 }
+
+/* For whom (the Composer, 2026-12-30): a name once, or locked; what is not for the table is orange. */
+.sounds-deck .sd-who {
+  --sd-aside: #e0a040;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.sounds-deck .sd-who button {
+  width: auto;
+}
+.sounds-deck .sd-who button[data-user=""][aria-pressed="true"] {
+  background: var(--sd-accent);
+  color: #111;
+}
+.sounds-deck .sd-who button.is-once {
+  border: 2px dashed var(--sd-aside);
+}
+.sounds-deck .sd-who button.is-locked {
+  background: #7a5212;
+  border: 2px solid var(--sd-aside);
+  color: #fff;
+}
+.sounds-deck .sd-aside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px dashed #e0a040;
+  border-radius: 6px;
+}
+.sounds-deck .sd-aside.is-locked {
+  border-style: solid;
+  background: color-mix(in srgb, #e0a040 22%, transparent);
+}
+.sounds-deck .sd-aside button {
+  width: auto;
+  flex: 0 0 auto;
+}
+.sounds-deck .sd-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.25rem 0.15rem 0.7rem;
+  border: 1px solid #e0a040;
+  border-radius: 1rem;
+}
+.sounds-deck .sd-sent button {
+  width: auto;
+  min-height: 0;
+  padding: 0 0.4rem;
+  border: 0;
+  background: transparent;
+}
+.sounds-deck .sd-pads .sd-pad-cell .sd-pad.is-private {
+  outline: 2px solid #e0a040;
+}

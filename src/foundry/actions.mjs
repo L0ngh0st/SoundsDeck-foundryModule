@@ -3,10 +3,12 @@
  * knobs and a pad on the hotbar all call these, so a bed, a pad, a mood or a level behaves the same whichever way it
  * is reached. The window keeps only what is about the window.
  */
+
 import { bankViews, pickVariant } from '../core/banks.mjs';
 import { bedCards, bedNumbered, bedsToStop, trackNumbered, trackOrder } from '../core/beds.mjs';
 import { appendEntry } from '../core/journal.mjs';
 import { nudgeLevel, toggleMute } from '../core/levels.mjs';
+import { pressForOne, stopSent } from './aparte.mjs';
 import { switchBed } from './crossfade.mjs';
 import { endHush } from './hush.mjs';
 import { recallMood } from './mood-recall.mjs';
@@ -90,6 +92,8 @@ export async function pressPad(playlist, sound) {
     pressed('pad', pad.id);
     await logPress(bank.press, pad.name, playlist.name);
     const playing = pad.variants.map((id) => playlist.sounds.get(id)).filter((s) => s?.playing);
+    const next = playlist.sounds.get(pickVariant(pad.variants, lastVariant.get(pad.id) ?? null));
+    if (!playing.length && (await pressForOne(playlist, next, pad.variants))) return undefined;
     if (playing.length) {
       for (const s of playing) await playlist.stopSound(s);
       return undefined;
@@ -102,6 +106,7 @@ export async function pressPad(playlist, sound) {
   await logPress(bank.press, sound.name, playlist.name);
   // Every pad: a press plays, the next press stops (the Composer, after first use - decision 0005). A one-shot is a
   // PlaylistSound in a Soundboard Only playlist like the others, so its stop reaches every player, not only this one.
+  if (!sound.playing && (await pressForOne(playlist, sound, [sound.id]))) return undefined;
   return sound.playing ? playlist.stopSound(sound) : playlist.playSound(sound);
 }
 
@@ -117,6 +122,7 @@ export async function press(playlistId, soundId) {
 export async function stopEverything() {
   disarmAll();
   await endHush();
+  await stopSent(() => true);
   for (const p of game.playlists.filter((x) => x.playing)) await p.stopAll();
 }
 
