@@ -25,6 +25,7 @@ import { isMuted, setLevel } from '../core/levels.mjs';
 import { bankTabs, soloBank, tickBank } from '../core/look.mjs';
 import { captureMood, isEmptyMood, moodIsOn } from '../core/moods.mjs';
 import { deckName } from '../core/names.mjs';
+import { planRole, ROLES, roleOf } from '../core/roles.mjs';
 import { giveEars, ROOMS, roomFor, roomOf } from '../core/room.mjs';
 import { logPress, playBed, playTrack, pressPad, stopEverything, tracksOf } from './actions.mjs';
 import { choose, sent, speakingTo, stopSent, toEveryone } from './aparte.mjs';
@@ -83,6 +84,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       track: SoundsDeckApp.#onTrack,
       bankTick: SoundsDeckApp.#onBankTick,
       who: SoundsDeckApp.#onWho,
+      deckRole: SoundsDeckApp.#onDeckRole,
       aparteEnd: SoundsDeckApp.#onAparteEnd,
       sentStop: SoundsDeckApp.#onSentStop,
       nowStop: SoundsDeckApp.#onNowStop,
@@ -177,6 +179,19 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       })),
     }));
     context.beating = beating();
+    // Every playlist and what it is to the deck, to put it on, change it or take it off.
+    context.emptyDeck = !context.beds.length && !views.length;
+    context.setup = game.playlists.contents
+      .map((p) => {
+        const role = roleOf(p.name, p.mode);
+        return {
+          id: p.id,
+          name: p.name,
+          playing: p.playing,
+          roles: ROLES.map((r) => ({ id: r, label: `SOUNDS_DECK.Setup.${r}`, on: r === role })),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang, { numeric: true }));
     const hush = hushed();
     context.hush = hush ? { count: hush.length } : null;
     context.armed = armedList()
@@ -342,6 +357,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.classList.toggle('is-vertical', game.settings.get(MODULE_ID, 'layout') === 'vertical');
     this.element.classList.toggle('is-compact', game.settings.get(MODULE_ID, 'density') === 'compact');
     this.#showMode();
+    this.element.classList.toggle('is-empty-deck', Boolean(context.emptyDeck));
     this.#holdToBeat(this.element.querySelector('.sd-heart'));
     const box = this.element.querySelector('.sd-filter input');
     if (box) {
@@ -511,6 +527,17 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onSentStop(_event, target) {
     await stopSent((e) => e.id === target.dataset.sent);
+  }
+
+  /** A playlist's role on the deck: a press gives it that role; a press on the lit one takes it off. */
+  static async #onDeckRole(_event, target) {
+    const playlist = game.playlists.get(target.closest('[data-setup-id]')?.dataset.setupId);
+    if (!playlist || playlist.playing) return;
+    const role = target.getAttribute('aria-pressed') === 'true' ? null : target.dataset.role;
+    const before = playlist.getFlag(MODULE_ID, 'before') ?? null;
+    const names = game.playlists.map((p) => p.name);
+    const next = planRole({ name: playlist.name, mode: playlist.mode, before }, role, names);
+    await playlist.update({ name: next.name, mode: next.mode, [`flags.${MODULE_ID}.before`]: next.before });
   }
 
   /** ⚔ on a mood card: this mood is what a fight brings - or, pressed again, no combat mood. One at most. */

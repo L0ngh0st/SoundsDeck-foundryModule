@@ -265,6 +265,16 @@
       "Locked": "Aside with {name}: the pads you press are for them alone. Music stays for the table.",
       "End": "End the aside",
       "Offline": "That player is not connected: nothing was played."
+    },
+    "Setup": {
+      "Title": "What is on the deck",
+      "Empty": "Your deck is empty",
+      "Hint": "Choose what each playlist is for. Press the lit choice to take it off the deck. The deck writes the number or emoji into the playlist’s name for you.",
+      "None": "There is no playlist yet: create one in Foundry’s Playlists tab.",
+      "music": "Music",
+      "effects": "Effects",
+      "loops": "Loops",
+      "events": "Events"
     }
   }
 }

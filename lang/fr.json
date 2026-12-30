@@ -265,6 +265,16 @@
       "Locked": "Aparté avec {name} : les sons lancés sont pour ce joueur seul. La musique reste pour la table.",
       "End": "Terminer l’aparté",
       "Offline": "Ce joueur n’est pas connecté : rien n’a été joué."
+    },
+    "Setup": {
+      "Title": "Ce qui est dans le deck",
+      "Empty": "Votre deck est vide",
+      "Hint": "Choisissez à quoi sert chaque liste de lecture. Un clic sur le choix allumé la retire du deck. Le deck écrit pour vous le numéro ou l’emoji dans le nom de la liste.",
+      "None": "Aucune liste de lecture : créez-en une dans l’onglet Listes de lecture de Foundry.",
+      "music": "Musique",
+      "effects": "Effets",
+      "loops": "Boucles",
+      "events": "Évènements"
     }
   }
 }

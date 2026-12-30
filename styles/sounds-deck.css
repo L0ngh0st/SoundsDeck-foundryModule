@@ -1113,3 +1113,28 @@
 .sounds-deck .sd-pads .sd-pad-cell .sd-pad.is-private {
   outline: 2px solid #e0a040;
 }
+
+/* What is on the deck (the Composer, 2026-12-30): in Prepare, or whenever the deck is empty. */
+.sounds-deck:not(.is-prepare, .is-empty-deck) .sd-setup {
+  display: none;
+}
+.sounds-deck .sd-setup ul {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sounds-deck .sd-setup li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--color-border, currentColor);
+}
+.sounds-deck .sd-setup-name {
+  flex: 1 1 10rem;
+}
+.sounds-deck .sd-setup .sd-mode button {
+  width: auto;
+}
