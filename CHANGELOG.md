@@ -3,7 +3,7 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
-## 0.6.15 - unreleased
+## 0.6.15 - 2026-12-30
 
 - **A console layout**: Silence, stop all, the heartbeat, "For", the room effect and Play / Prepare sit in a bar that
   stays in sight; what is playing is a row of chips under it; levels and music are a rail beside the sounds.
