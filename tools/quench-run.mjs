@@ -70,6 +70,7 @@ const payload = {
     TEMPLATE_BAR: await readFile(path.join(ROOT, 'templates/bar.hbs'), 'utf8'),
     TEMPLATE_BEDS: await readFile(path.join(ROOT, 'templates/beds.hbs'), 'utf8'),
     TEMPLATE_BOARD: await readFile(path.join(ROOT, 'templates/board.hbs'), 'utf8'),
+    TEMPLATE_FOOT: await readFile(path.join(ROOT, 'templates/foot.hbs'), 'utf8'),
   },
   langs: {
     en: JSON.parse(await readFile(path.join(ROOT, 'lang/en.json'), 'utf8')),
