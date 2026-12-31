@@ -7,7 +7,8 @@
     "Ears": {
       "For": "For",
       "Table": "The whole table",
-      "Remove": "Give {name} the table’s sound back"
+      "Remove": "Give {name} the table’s sound back",
+      "To": "To:"
     },
     "Hush": {
       "Label": "Silence",
@@ -29,7 +30,8 @@
     "Mode": {
       "Label": "Mode",
       "Play": "Play",
-      "Prepare": "Prepare"
+      "Prepare": "Prepare",
+      "PrepareNote": "Preparing: clicking a sound plays it in your headphones only."
     },
     "Title": "Sounds Deck",
     "Open": "Sounds Deck",

@@ -389,7 +389,7 @@ export function registerDeck(quench) {
           const columns = () => getComputedStyle(content()).gridTemplateColumns.split(' ').length;
           const order = () => [...content().children].map((c) => c.className.split(' ')[0]).join(',');
           const before = order();
-          assert.strictEqual(before, 'sd-bar,sounds-deck-left,sounds-deck-board');
+          assert.strictEqual(before, 'sd-bar,sounds-deck-left,sounds-deck-board,sd-foot');
           assert.strictEqual(columns(), 2);
           await S.app.options.actions.layout.call(S.app);
           await until(() => S.app.element.classList.contains('is-vertical'));
@@ -409,6 +409,29 @@ export function registerDeck(quench) {
           S.app.element.querySelector('[data-mode=prepare]').click();
           for (const sel of prep) assert.isTrue(shown(sel), `${sel} is missing from Prepare`);
           S.app.element.querySelector('[data-mode=play]').click();
+        });
+
+        it('in Prepare a pad and a bed are heard in the headphones only: nothing plays for the table', async () => {
+          const playing = () =>
+            game.playlists.contents.flatMap((p) => p.sounds.filter((x) => x.playing).map((x) => x.name));
+          const pad = () => bank(S.sandbox.shots).querySelector('.sd-pad');
+          const heard = () => S.app.element.querySelector('.sd-card-actions .sd-preview.is-previewing');
+          const before = playing();
+          S.app.element.querySelector('[data-mode=prepare]').click();
+          try {
+            const id = pad().dataset.soundId;
+            pad().click();
+            await until(() => Boolean(heard()));
+            assert.strictEqual(heard().dataset.soundId, id);
+            assert.deepEqual(playing(), before, 'a pad in Prepare played for the table');
+            pad().click(); // the same pad again stops the headphones
+            await until(() => !heard());
+            card('8 · The Board').querySelector('[data-action=play]').click();
+            await wait(1500);
+            assert.deepEqual(playing(), before, 'a bed in Prepare played for the table');
+          } finally {
+            S.app.element.querySelector('[data-mode=play]').click();
+          }
         });
 
         it('compact makes the pads smaller, and the seat keeps its choice', async () => {
