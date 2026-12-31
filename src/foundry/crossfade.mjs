@@ -58,9 +58,13 @@ export function installCrossfade(PlaylistSound) {
   };
 }
 
-/** Is a sound of this playlist heard in this browser - started, with a position? */
+/**
+ * Is a sound of this playlist heard in this browser? Not Sound#playing: that getter is also true while the sound is
+ * only STARTING (read from the live page, 14.371), and the old music was then stopped before the new one sounded.
+ */
 export function heard(playlist) {
-  return playlist.sounds.some((s) => s.playing && s.sound?.playing && Number.isFinite(s.sound.currentTime));
+  const { PLAYING } = foundry.audio.Sound.STATES;
+  return playlist.sounds.some((s) => s.playing && s.sound?._state === PLAYING && Number.isFinite(s.sound.currentTime));
 }
 
 /**

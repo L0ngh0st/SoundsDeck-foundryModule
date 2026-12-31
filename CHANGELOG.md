@@ -3,6 +3,10 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
+## 0.6.20 - 2026-12-31
+
+- Changing music no longer stops the old track while the new one is still only starting.
+
 ## 0.6.19 - 2026-12-31
 
 - A padlock beside each name in "To:" locks an aside at once.
