@@ -1,41 +1,9 @@
 <header class="sd-bar">
-  <div class="sd-bar-main">
-    <button type="button" class="sd-hush sd-big" data-action="hush" aria-pressed="{{#if hush}}true{{else}}false{{/if}}" {{#unless (or hush now.length sent.length)}}disabled{{/unless}} data-tooltip="{{#if hush}}{{localize 'SOUNDS_DECK.Hush.BackTip'}}{{else}}{{localize 'SOUNDS_DECK.Hush.Tip'}}{{/if}}">{{#if hush}}<i class="fa-solid fa-play" inert></i> {{localize "SOUNDS_DECK.Hush.Back"}}{{else}}<i class="fa-solid fa-volume-off" inert></i> {{localize "SOUNDS_DECK.Hush.Label"}}{{/if}}</button>
-    <button type="button" class="sd-stop-all sd-big" data-action="stopAll" {{#unless (or now.length armed.length sent.length)}}disabled{{/unless}} data-tooltip="{{localize 'SOUNDS_DECK.StopAll'}}" aria-label="{{localize 'SOUNDS_DECK.StopAll'}}"><i class="fa-solid fa-stop" inert></i> {{localize "SOUNDS_DECK.StopAllShort"}}</button>
-    <button type="button" class="sd-heart sd-big{{#if beating}} is-beating{{/if}}" data-tooltip="{{localize 'SOUNDS_DECK.Heart.Tip'}}"><i class="fa-solid fa-heart-pulse" inert></i> {{localize "SOUNDS_DECK.Heart.Label"}}</button>
-    <span class="sd-bar-space"></span>
-    <details class="sd-effect{{#if effectOn}} is-on{{/if}}">
-      <summary><i class="fa-solid fa-wand-magic-sparkles" inert></i> {{localize "SOUNDS_DECK.Room.Menu" room=roomName}}</summary>
-      <div class="sd-mode sd-rooms" role="group" aria-label="{{localize 'SOUNDS_DECK.Room.Label'}}">
-        {{#each rooms}}
-        <button type="button" data-action="room" data-room="{{id}}" aria-pressed="{{on}}">{{localize label}}</button>
-        {{/each}}
-      </div>
-    </details>
-    <div class="sd-mode" role="group" aria-label="{{localize 'SOUNDS_DECK.Mode.Label'}}">
-      <button type="button" data-action="mode" data-mode="play" aria-pressed="true">{{localize "SOUNDS_DECK.Mode.Play"}}</button>
-      <button type="button" data-action="mode" data-mode="prepare" aria-pressed="false">{{localize "SOUNDS_DECK.Mode.Prepare"}}</button>
-    </div>
+  <div class="sd-modes" role="group" aria-label="{{localize 'SOUNDS_DECK.Mode.Label'}}">
+    <button type="button" data-action="mode" data-mode="play" aria-pressed="true"><i class="fa-solid fa-play" inert></i> {{localize "SOUNDS_DECK.Mode.Play"}}</button>
+    <button type="button" data-action="mode" data-mode="prepare" aria-pressed="false"><i class="fa-solid fa-pen" inert></i> {{localize "SOUNDS_DECK.Mode.Prepare"}}</button>
   </div>
-  {{#if players.length}}
-  <div class="sd-who" role="group" aria-label="{{localize 'SOUNDS_DECK.Ears.For'}}">
-    <span>{{localize "SOUNDS_DECK.Ears.For"}}</span>
-    <button type="button" data-action="who" data-user="" aria-pressed="{{everyone}}">{{localize "SOUNDS_DECK.Aparte.Everyone"}}</button>
-    {{#each players}}
-    <button type="button" data-action="who" data-user="{{id}}" aria-pressed="{{on}}" class="{{#if locked}}is-locked{{else if on}}is-once{{/if}}" data-tooltip="{{localize 'SOUNDS_DECK.Aparte.Tip'}}">{{name}}{{#if locked}} <i class="fa-solid fa-lock" inert></i>{{/if}}</button>
-    {{/each}}
-  </div>
-  {{/if}}
-  {{#if aside}}
-  <div class="sd-aside{{#if aside.locked}} is-locked{{/if}}" role="status">
-    {{#if aside.locked}}
-    <span><i class="fa-solid fa-lock" inert></i> {{localize "SOUNDS_DECK.Aparte.Locked" name=aside.name}}</span>
-    <button type="button" data-action="aparteEnd">{{localize "SOUNDS_DECK.Aparte.End"}}</button>
-    {{else}}
-    <span>{{localize "SOUNDS_DECK.Aparte.Once" name=aside.name}}</span>
-    {{/if}}
-  </div>
-  {{/if}}
+  <p class="sd-prepare-note" role="status"><i class="fa-solid fa-headphones" inert></i> {{localize "SOUNDS_DECK.Mode.PrepareNote"}}</p>
   <section class="sd-strip" aria-label="{{localize 'SOUNDS_DECK.NowPlaying'}}">
     <h2 class="sd-strip-title">{{localize "SOUNDS_DECK.NowPlaying"}}</h2>
     {{#if hush}}<p class="sd-hush-note" role="status">{{localize "SOUNDS_DECK.Hush.Waiting" count=hush.count}}</p>{{/if}}

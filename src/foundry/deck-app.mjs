@@ -42,6 +42,7 @@ import { applyAccent, cardFor, cardKey, ripple } from './theme.mjs';
 export const TEMPLATE_BEDS = 'modules/sounds-deck/templates/beds.hbs';
 export const TEMPLATE_BOARD = 'modules/sounds-deck/templates/board.hbs';
 export const TEMPLATE_BAR = 'modules/sounds-deck/templates/bar.hbs';
+export const TEMPLATE_FOOT = 'modules/sounds-deck/templates/foot.hbs';
 const MODULE_ID = 'sounds-deck';
 /** The presses that ripple their card: a pad, a bed's play, skip and stop, a mood's recall - not the small switches. */
 const RIPPLE_ACTIONS = new Set(['pad', 'play', 'skip', 'stop', 'moodRecall', 'track']);
@@ -119,6 +120,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     bar: { template: TEMPLATE_BAR },
     beds: { template: TEMPLATE_BEDS },
     board: { template: TEMPLATE_BOARD },
+    foot: { template: TEMPLATE_FOOT },
   };
 
   /** Built at the size it last closed at - measured: a window constructed with a saved position reopens at it. */
@@ -263,7 +265,8 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     // A start mark (note 2) changes nothing on screen: redrawing for it restarted a loading card's pulse mid-way.
-    const rerender = (_doc, change) => !onlyStartMark(change) && this.render({ parts: ['bar', 'beds', 'board'] });
+    const rerender = (_doc, change) =>
+      !onlyStartMark(change) && this.render({ parts: ['bar', 'beds', 'board', 'foot'] });
     for (const hook of [
       'createPlaylist',
       'updatePlaylist',
@@ -491,7 +494,12 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onPlay(_event, target) {
     const playlist = SoundsDeckApp.#playlistOf(target);
-    if (playlist) await playBed(playlist);
+    if (!playlist) return;
+    // In Prepare a click is for the GM's headphones only: a bed is heard by its first track.
+    // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
+    if (this.#prepare)
+      return SoundsDeckApp.#onPreview.call(this, _event, target, playlist.sounds.get(tracksOf(playlist)[0]));
+    await playBed(playlist);
   }
 
   static async #onSkip(_event, target) {
@@ -508,6 +516,8 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onPad(_event, target) {
     const playlist = SoundsDeckApp.#playlistOf(target);
     const sound = playlist?.sounds.get(target.dataset.soundId);
+    // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
+    if (this.#prepare) return SoundsDeckApp.#onPreview.call(this, _event, target);
     if (sound) return pressPad(playlist, sound);
   }
 
@@ -573,6 +583,8 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** A track in a bed's list: that track now, crossing over from the bed that plays. */
   static async #onTrack(_event, target) {
     const playlist = SoundsDeckApp.#playlistOf(target);
+    // biome-ignore lint/complexity/noThisInStatic: ApplicationV2 calls actions with `this` bound to the instance (see #onLayout).
+    if (this.#prepare) return SoundsDeckApp.#onPreview.call(this, _event, target);
     await playTrack(playlist, playlist?.sounds.get(target.dataset.soundId));
   }
 
@@ -598,9 +610,9 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** The 🎧 on a pad: hear it in this browser only, before the table does (note 3; the rules are core/preview.mjs). */
-  static async #onPreview(_event, target) {
+  static async #onPreview(_event, target, picked) {
     const playlist = SoundsDeckApp.#playlistOf(target);
-    const sound = playlist?.sounds.get(target.dataset.soundId);
+    const sound = picked ?? playlist?.sounds.get(target.dataset.soundId);
     if (!sound) return;
     const started = await togglePreview(sound);
     if (!started) return;

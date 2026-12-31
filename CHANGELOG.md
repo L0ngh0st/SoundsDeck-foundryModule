@@ -3,6 +3,15 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
+## 0.6.18 - 2026-12-31
+
+- **Play / Prepare** sit alone on the top line, and Prepare tints the whole window.
+- **In Prepare, clicking a sound plays it in your headphones only**: pads, beds and tracks. Moods are recalled in Play.
+  "Save mood" stays in Play, since a mood captures what the table hears.
+- **A bar at the bottom** holds what is touched mid-scene: "To:", the effect, the heartbeat, Silence and Stop all.
+- **To:** one setting replaces the row of player names; the aside works as before.
+- Bank tabs and the filter show in Prepare only.
+
 ## 0.6.17 - 2026-12-30
 
 - **What is on the deck**: in Prepare, or whenever the deck is empty, every playlist gets Music, Effects, Loops or

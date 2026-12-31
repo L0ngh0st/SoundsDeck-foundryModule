@@ -1037,12 +1037,15 @@
   grid-column: 1 / -1;
 }
 .sounds-deck:not(.is-prepare) .sd-moods.is-empty,
-.sounds-deck:not(.is-prepare) .sd-mood-save,
 .sounds-deck:not(.is-prepare) .sd-combat-auto,
 .sounds-deck:not(.is-prepare) .sd-combat-toggle:not(.is-active),
 .sounds-deck:not(.is-prepare) .sd-moods [data-action="moodDelete"],
 .sounds-deck:not(.is-prepare) .sd-moods [data-action="moodCombat"],
-.sounds-deck:not(.is-prepare) .sd-tab input {
+.sounds-deck:not(.is-prepare) .sd-tabs,
+.sounds-deck:not(.is-prepare) .sd-filter,
+.sounds-deck.is-prepare .sd-foot,
+.sounds-deck.is-prepare .sd-moods [data-action="moodRecall"],
+.sounds-deck:not(.is-prepare) .sd-prepare-note {
   display: none;
 }
 .sounds-deck .sd-filter {
@@ -1058,13 +1061,7 @@
 /* For whom (the Composer, 2026-12-30): a name once, or locked; what is not for the table is orange. */
 .sounds-deck .sd-who {
   --sd-aside: #e0a040;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-}
-.sounds-deck .sd-who button {
-  width: auto;
+  position: relative;
 }
 .sounds-deck .sd-who button[data-user=""][aria-pressed="true"] {
   background: var(--sd-accent);
@@ -1137,4 +1134,99 @@
 }
 .sounds-deck .sd-setup .sd-mode button {
   width: auto;
+}
+
+/* ---- Play and Prepare (the Composer, 2026-12-31, from a mock-up) --------------------------------------------------
+   The mode sits alone on the top line; Prepare tints the whole window; what is touched mid-scene is at the bottom. */
+.sounds-deck .window-content {
+  grid-template-rows: max-content 1fr max-content;
+  align-content: stretch;
+}
+.sounds-deck.is-vertical .window-content {
+  grid-template-rows: max-content max-content 1fr max-content;
+}
+.sounds-deck.is-prepare .window-content,
+.sounds-deck.is-prepare .sd-bar {
+  background: color-mix(in srgb, #3b6fd4 16%, var(--background, #0b0a13));
+}
+.sounds-deck .sd-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.sounds-deck .sd-modes button {
+  width: 100%;
+  min-height: 2.6rem;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  opacity: 0.7;
+}
+.sounds-deck .sd-modes button[aria-pressed="true"] {
+  border-bottom-color: var(--sd-accent);
+  opacity: 1;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+.sounds-deck .sd-prepare-note {
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  background: color-mix(in srgb, #3b6fd4 35%, transparent);
+  font-weight: bold;
+}
+.sounds-deck .sd-foot {
+  grid-column: 1 / -1;
+  align-self: end;
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+  background: var(--background, #0b0a13);
+  border-top: 1px solid var(--color-border, currentColor);
+}
+.sounds-deck .sd-who summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--color-border, currentColor);
+  border-radius: 1.2rem;
+}
+.sounds-deck .sd-who.is-on summary {
+  border: 2px solid var(--sd-aside);
+}
+.sounds-deck .sd-effect summary {
+  border-radius: 1.2rem;
+}
+.sounds-deck .sd-who .sd-menu {
+  position: absolute;
+  inset-inline-start: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: 0.3rem;
+  border: 1px solid var(--color-border, currentColor);
+  border-radius: 6px;
+  background: var(--background, #0b0a13);
+}
+.sounds-deck .sd-who:not([open]) .sd-menu {
+  display: none;
+}
+.sounds-deck .sd-who .sd-menu button {
+  width: 100%;
+}
+/* menus of the bottom bar open upwards */
+.sounds-deck .sd-foot .sd-menu,
+.sounds-deck .sd-foot .sd-effect .sd-rooms {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+.sounds-deck .sd-foot .sd-effect .sd-rooms {
+  inset-inline: 0 auto;
+}
+.sounds-deck .sd-foot .sd-heart {
+  border-radius: 1.3rem;
 }

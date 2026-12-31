@@ -389,7 +389,7 @@ export function registerDeck(quench) {
           const columns = () => getComputedStyle(content()).gridTemplateColumns.split(' ').length;
           const order = () => [...content().children].map((c) => c.className.split(' ')[0]).join(',');
           const before = order();
-          assert.strictEqual(before, 'sd-bar,sounds-deck-left,sounds-deck-board');
+          assert.strictEqual(before, 'sd-bar,sounds-deck-left,sounds-deck-board,sd-foot');
           assert.strictEqual(columns(), 2);
           await S.app.options.actions.layout.call(S.app);
           await until(() => S.app.element.classList.contains('is-vertical'));
