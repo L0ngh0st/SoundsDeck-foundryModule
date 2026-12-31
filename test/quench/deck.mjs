@@ -402,9 +402,15 @@ export function registerDeck(quench) {
             const el = S.app.element.querySelector(sel);
             return Boolean(el) && el.getClientRects().length > 0;
           };
-          const prep = ['.sd-setup', '.sd-mood-save', '.sd-combat-auto', '.sd-tab input'];
+          const prep = ['.sd-setup', '.sd-combat-auto', '.sd-tab input'];
           for (const sel of prep) assert.isFalse(shown(sel), `${sel} shows in Play`);
-          for (const sel of ['[data-action=hush]', '[data-action=stopAll]', '.sd-heart', '.sd-effect summary'])
+          for (const sel of [
+            '.sd-mood-save',
+            '[data-action=hush]',
+            '[data-action=stopAll]',
+            '.sd-heart',
+            '.sd-effect summary',
+          ])
             assert.isTrue(shown(sel), `${sel} is missing from the bar`);
           S.app.element.querySelector('[data-mode=prepare]').click();
           for (const sel of prep) assert.isTrue(shown(sel), `${sel} is missing from Prepare`);
@@ -777,6 +783,19 @@ export function registerDeck(quench) {
           assert.deepEqual(game.settings.get(ID, 'ears'), {});
           name('').click();
           await until(() => pressed('normal'));
+        });
+
+        it('the padlock beside a name locks an aside at once, and releases it', async function () {
+          const player = game.users.contents.find((u) => !u.isGM);
+          if (!player) this.skip();
+          const padlock = () => S.app.element.querySelector(`[data-action=whoLock][data-user="${player.id}"]`);
+          const aside = () => S.app.element.querySelector('.sd-aside.is-locked');
+          padlock().click();
+          await until(() => Boolean(aside()));
+          assert.include(aside().textContent, player.name);
+          assert.strictEqual(padlock().getAttribute('aria-pressed'), 'true');
+          padlock().click();
+          await until(() => !aside());
         });
       });
 

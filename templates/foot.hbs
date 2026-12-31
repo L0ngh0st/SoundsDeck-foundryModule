@@ -16,7 +16,10 @@
       <div class="sd-menu" role="group" aria-label="{{localize 'SOUNDS_DECK.Ears.To'}}">
         <button type="button" data-action="who" data-user="" aria-pressed="{{everyone}}">{{localize "SOUNDS_DECK.Aparte.Everyone"}}</button>
         {{#each players}}
-        <button type="button" data-action="who" data-user="{{id}}" aria-pressed="{{on}}" class="{{#if locked}}is-locked{{else if on}}is-once{{/if}}" data-tooltip="{{localize 'SOUNDS_DECK.Aparte.Tip'}}">{{name}}{{#if locked}} <i class="fa-solid fa-lock" inert></i>{{/if}}</button>
+        <div class="sd-who-row">
+          <button type="button" data-action="who" data-user="{{id}}" aria-pressed="{{on}}" class="{{#if locked}}is-locked{{else if on}}is-once{{/if}}" data-tooltip="{{localize 'SOUNDS_DECK.Aparte.Tip'}}">{{name}}</button>
+          <button type="button" class="sd-who-lock" data-action="whoLock" data-user="{{id}}" aria-pressed="{{#if locked}}true{{else}}false{{/if}}" aria-label="{{localize 'SOUNDS_DECK.Aparte.Lock' name=name}}" data-tooltip="{{localize 'SOUNDS_DECK.Aparte.Lock' name=name}}"><i class="fa-solid {{#if locked}}fa-lock{{else}}fa-lock-open{{/if}}" inert></i></button>
+        </div>
         {{/each}}
       </div>
     </details>

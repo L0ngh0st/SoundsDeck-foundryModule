@@ -3,6 +3,12 @@
 Versions follow semver **without pre-release labels** - Foundry's `isNewerVersion` does not understand them
 ([Package Best Practices Checklist](https://foundryvtt.wiki/en/development/guides/package-best-practices)).
 
+## 0.6.19 - 2026-12-31
+
+- A padlock beside each name in "To:" locks an aside at once.
+- "Save mood" shows in Play even before a first mood exists.
+- Scrolled sounds no longer show above or below the top and bottom bars.
+
 ## 0.6.18 - 2026-12-31
 
 - **Play / Prepare** sit alone on the top line, and Prepare tints the whole window.

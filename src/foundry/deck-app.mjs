@@ -28,7 +28,7 @@ import { deckName } from '../core/names.mjs';
 import { planRole, ROLES, roleOf } from '../core/roles.mjs';
 import { giveEars, ROOMS, roomFor, roomOf } from '../core/room.mjs';
 import { logPress, playBed, playTrack, pressPad, stopEverything, tracksOf } from './actions.mjs';
-import { choose, sent, speakingTo, stopSent, toEveryone } from './aparte.mjs';
+import { choose, lock, sent, speakingTo, stopSent, toEveryone } from './aparte.mjs';
 import { inCombatMusic, toggleCombatMusic } from './combat.mjs';
 import { applyDuck } from './ducking.mjs';
 import { beating, holdHeart } from './heart.mjs';
@@ -85,6 +85,7 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
       track: SoundsDeckApp.#onTrack,
       bankTick: SoundsDeckApp.#onBankTick,
       who: SoundsDeckApp.#onWho,
+      whoLock: SoundsDeckApp.#onWhoLock,
       deckRole: SoundsDeckApp.#onDeckRole,
       aparteEnd: SoundsDeckApp.#onAparteEnd,
       sentStop: SoundsDeckApp.#onSentStop,
@@ -524,6 +525,11 @@ export class SoundsDeckApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** A name in "For": one sound; again, locked; again, everyone. */
   static #onWho(_event, target) {
     choose(target.dataset.user);
+  }
+
+  /** The padlock beside a name: an aside at once, without picking the name twice. */
+  static #onWhoLock(_event, target) {
+    lock(target.dataset.user);
   }
 
   /** The end of an aside: what was sent to that player stops, their ears are given back. */

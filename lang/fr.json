@@ -266,7 +266,8 @@
       "Once": "Le prochain son est pour {name} seulement, puis retour à tous.",
       "Locked": "Aparté avec {name} : les sons lancés sont pour ce joueur seul. La musique reste pour la table.",
       "End": "Terminer l’aparté",
-      "Offline": "Ce joueur n’est pas connecté : rien n’a été joué."
+      "Offline": "Ce joueur n’est pas connecté : rien n’a été joué.",
+      "Lock": "Verrouiller un aparté avec {name}"
     },
     "Setup": {
       "Title": "Ce qui est dans le deck",

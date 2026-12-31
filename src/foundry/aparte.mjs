@@ -5,7 +5,7 @@
  * aside needs both. So what is sent is a list in a world setting, and each browser plays the entries meant for it, in
  * its own room (so "one player's ears" apply to them too). The gamemaster's browser hears every entry, quietly.
  */
-import { afterPress, changes, EVERYONE, nextWho, sentOf } from '../core/aparte.mjs';
+import { afterPress, changes, EVERYONE, lockWho, nextWho, sentOf } from '../core/aparte.mjs';
 import { LEVELS_DEFAULT, layerOf, mixVolume } from '../core/cues.mjs';
 import { plugIn } from './room.mjs';
 
@@ -21,6 +21,12 @@ export const speakingTo = () => who;
 
 export function choose(userId) {
   who = nextWho(who, userId);
+  changed();
+  return who;
+}
+
+export function lock(userId) {
+  who = lockWho(who, userId);
   changed();
   return who;
 }
