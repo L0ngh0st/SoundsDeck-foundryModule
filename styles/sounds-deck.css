@@ -1036,7 +1036,7 @@
 .sounds-deck .sd-moods > p {
   grid-column: 1 / -1;
 }
-.sounds-deck:not(.is-prepare) .sd-moods.is-empty,
+.sounds-deck:not(.is-prepare) .sd-moods.is-empty .sd-empty,
 .sounds-deck:not(.is-prepare) .sd-combat-auto,
 .sounds-deck:not(.is-prepare) .sd-combat-toggle:not(.is-active),
 .sounds-deck:not(.is-prepare) .sd-moods [data-action="moodDelete"],
@@ -1229,4 +1229,27 @@
 }
 .sounds-deck .sd-foot .sd-heart {
   border-radius: 1.3rem;
+}
+
+/* The two sticky bars reach the window's edges: scrolled sounds showed in the padding above and below them. */
+.sounds-deck .window-content {
+  padding-block: 0;
+}
+.sounds-deck .sd-bar {
+  padding-top: 0.5rem;
+}
+.sounds-deck .sd-foot {
+  padding-bottom: 0.5rem;
+}
+.sounds-deck .sd-who-row {
+  display: flex;
+  gap: 0.25rem;
+}
+.sounds-deck .sd-who .sd-menu .sd-who-lock {
+  width: auto;
+  flex: 0 0 2.2rem;
+}
+.sounds-deck .sd-who-lock[aria-pressed="true"] {
+  background: #7a5212;
+  color: #fff;
 }

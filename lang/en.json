@@ -266,7 +266,8 @@
       "Once": "The next sound is for {name} only, then back to everyone.",
       "Locked": "Aside with {name}: the pads you press are for them alone. Music stays for the table.",
       "End": "End the aside",
-      "Offline": "That player is not connected: nothing was played."
+      "Offline": "That player is not connected: nothing was played.",
+      "Lock": "Lock an aside with {name}"
     },
     "Setup": {
       "Title": "What is on the deck",

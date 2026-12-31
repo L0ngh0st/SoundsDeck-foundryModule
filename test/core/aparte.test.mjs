@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { afterPress, changes, EVERYONE, nextWho, sentOf } from '../../src/core/aparte.mjs';
+import { afterPress, changes, EVERYONE, lockWho, nextWho, sentOf } from '../../src/core/aparte.mjs';
 
 describe('whom the gamemaster speaks to', () => {
   it('one click: one sound; a second: locked; a third: everyone', () => {
@@ -11,6 +11,13 @@ describe('whom the gamemaster speaks to', () => {
     assert.equal(nextWho(locked, 'ghost'), EVERYONE);
     assert.equal(nextWho(locked, ''), EVERYONE);
     assert.deepEqual(nextWho(locked, 'mara'), { user: 'mara', locked: false });
+  });
+  it('the padlock locks at once, moves to another name, and releases', () => {
+    const locked = lockWho(EVERYONE, 'ghost');
+    assert.deepEqual(locked, { user: 'ghost', locked: true });
+    assert.deepEqual(lockWho({ user: 'ghost', locked: false }, 'ghost'), locked);
+    assert.deepEqual(lockWho(locked, 'mara'), { user: 'mara', locked: true });
+    assert.equal(lockWho(locked, 'ghost'), EVERYONE);
   });
   it('a press spends a single sound and keeps a lock', () => {
     assert.equal(afterPress({ user: 'ghost', locked: false }), EVERYONE);

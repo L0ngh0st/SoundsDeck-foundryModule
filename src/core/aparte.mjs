@@ -13,6 +13,11 @@ export function nextWho(who, clicked) {
   return who.locked ? EVERYONE : { user: clicked, locked: true };
 }
 
+/** The padlock beside a name: locked on that player at once; pressed again, everyone. */
+export function lockWho(who, clicked) {
+  return who.user === clicked && who.locked ? EVERYONE : { user: clicked, locked: true };
+}
+
 /** After a pad is pressed: a single sound is spent, a lock stays. */
 export const afterPress = (who) => (who.locked ? who : EVERYONE);
 
